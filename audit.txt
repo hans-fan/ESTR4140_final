@@ -1,384 +1,54 @@
-OVERALL NOTEBOOK AUDIT
-Target: project(20261204-145728).ipynb
-Audit date: 2026-12-04
-Scope: Static inspection of notebook source and saved outputs. The notebook was not fully re-executed during this audit. Findings below distinguish confirmed code/design issues from items that require a fresh run or external verification.
-
-========================================================================
-1. EXECUTIVE VERDICT
-========================================================================
-
-The notebook contains a substantial amount of real benchmark and solver code, and its saved outputs show that many experiments have been run. However, it is NOT publication-ready in its current form.
-
-The most important problems are:
-
-1. The reported runtime comparison is not methodologically consistent. The classical N5 baseline performs an unnecessary GNN forward pass, while the SDV timer excludes its GNN graph construction/forward pass. The table therefore does not compare equivalent timing boundaries.
-2. The notebook's own reported results are inconsistent. In particular, the live Classic-15 output reports approximately 2.11% mean gap and 2.99 ms, while the conclusion claims 2.04% and 71.04 ms/instance. Those figures are not reconciled or supported by the same displayed evaluation.
-3. The CP-SAT "equal-time" comparison is not a strict equal end-to-end runtime comparison. Its timer excludes Python model construction, it may use multiple workers, and the minimum time limit can exceed SDV's measured time.
-4. The so-called live neural baselines are not demonstrated to be faithful implementations of the original published methods. The code uses custom/simplified models and ridge-fitted readouts; results should be labelled as architecture-inspired or custom baselines unless validated against official implementations and training protocols.
-5. The statistical treatment of the 3-seed ablation needs improvement. The Wilcoxon comparison pools repeated runs on the same 15 instances, which can overstate the effective sample size if the 45 rows are treated as independent.
-6. The notebook's automated audit table assigns PASS based on weak checks. For example, it reports CP-SAT as PASS even when the saved output says Taillard CP-SAT solved 0/80 instances.
-
-The strongest defensible current claim is that the proposed solver obtains feasible schedules and performs competitively on the evaluated benchmark sets. The notebook does not yet establish a clean runtime advantage over all baselines, a fair equal-compute comparison, or superiority over faithfully reproduced state-of-the-art neural methods.
-
-========================================================================
-2. HIGH-SEVERITY FINDINGS
-========================================================================
-
-[HIGH] 2.1 Runtime timing boundaries are asymmetric
-
-Evidence in the notebook:
-- In Cell 9, the SDV path first computes:
-      fac = model.forward_factors(build_lazy_clique_graph(m, d))
-  and records this work as draft_ms.
-- The SDV timer then measures only:
-      res_sdv = solve_sdv_dggf(..., precomputed_fac=fac)
-- The classical baseline is timed around:
-      res_tabu = classical_n5_tabu_schedule(m, d, max_iters=55)
-- In Cell 7, classical_n5_tabu_schedule calls solve_sdv_dggf without precomputed_fac.
-- In solve_sdv_dggf, when precomputed_fac is absent, the function still builds the lazy clique graph and calls model.forward_factors, before branching into priority_mode="classical".
-- The classical branch then uses classical_heuristic_ensemble rather than the GNN-derived priorities.
-
-Impact:
-- Classical N5 timing includes graph construction and a GNN forward pass that the classical method does not need.
-- SDV-DGGF's displayed sdv_ms excludes its graph construction and GNN forward pass because the factors were computed before the timer.
-- Therefore the displayed SDV-vs-classical runtime comparison is biased in favour of SDV.
-- The OR-Tools budget uses sdv_ms + draft_ms, while the displayed SDV-DGGF Time column records sdv_ms alone. Thus the reported SDV time and the budget granted to CP-SAT do not represent the same timing quantity.
-
-Required correction:
-- Refactor solve_sdv_dggf so the classical priority_mode does not calculate GNN factors at all when they are not used.
-- Report two clearly named quantities:
-  (a) SDV end-to-end time = graph construction + GNN inference + verification + local search;
-  (b) solver/search time after factors are already available.
-- For a classical baseline, report its natural end-to-end runtime without an unnecessary GNN call.
-- Do not compare the SDV solver-only time against the classical end-to-end time.
-- Re-run all timings after the correction.
-
-[HIGH] 2.2 Notebook conclusion contradicts the saved live evaluation
-
-Evidence:
-- Saved live Classic-15 output in Cell 9 reports:
-      Mean ft01-ft15 Gap = 2.11%
-      Mean Time = 2.99 ms
-- The conclusion in Cell 12 claims:
-      2.04% mean gap on ft01-ft15
-      71.04 ms/instance
-- The conclusion also reports other aggregate values that differ from the saved output tables (for example, the notebook output reports JSPLIB and DMU figures in Tables 4E/4F, while the conclusion gives a different set of values).
-
-Impact:
-- A reader cannot tell which result set is authoritative.
-- The 71.04 ms figure is not the same timing quantity as the 2.99 ms live table value, and the conclusion does not explain the difference.
-- This is a reporting/reproducibility defect, not proof that either number is fabricated.
-
-Required correction:
-- Recompute the final result tables from one clean, final run.
-- Generate the abstract, tables, figures, and conclusion from the same result objects/CSV files.
-- Explain whether any timing number is solver-only, end-to-end, a multi-run average, or includes preprocessing.
-- Remove stale values from markdown cells and saved outputs.
-
-[HIGH] 2.3 CP-SAT comparison is not strict equal-time/equal-compute
-
-Evidence:
-- solve_ortools_cpsat constructs the CP-SAT model before starting its timer. Its time_ms measures solver.Solve(cp), not Python model construction plus solve.
-- CP-SAT is configured with multiple workers (up to CPU_WORKERS, capped at 8).
-- In the Classic-15 evaluation, the time limit is max((sdv_ms + draft_ms)/1000, 0.005), so there is a 5 ms minimum even if the measured SDV end-to-end time is below 5 ms.
-- In the Taillard evaluation, the budget also has a minimum of 10 ms.
-- The code separately runs 1-second CP-SAT on Classic-15 and describes it as a reference experiment; that should not be conflated with the matched-budget result.
-- Saved audit output reports Taillard CP-SAT as NaN / 0 of 80 solved, yet the programmatic audit matrix marks the CP-SAT verification item PASS.
-
-Impact:
-- The current comparison is at best a limited wall-clock solver-budget comparison, not equal total runtime or equal compute.
-- Multi-worker CP-SAT and single-process SDV have different compute resources.
-- A 5 ms or 10 ms floor can be much larger than the proposed method's measured time.
-- A PASS label for a baseline that solved 0/80 Taillard cases is misleading unless the requirement is explicitly only "the solver was invoked".
-
-Required correction:
-- Label the experiment "solver-time budget" if model construction is excluded.
-- Or include model construction and all method-specific preprocessing in end-to-end wall time for every method.
-- Report worker count and CPU configuration beside every comparison.
-- Report actual CP-SAT elapsed time, requested limit, status, and whether a feasible incumbent was returned.
-- Change the audit criterion so PASS means the stated requirement was genuinely met; otherwise use PARTIAL / FAIL.
-
-[HIGH] 2.4 The 3-seed Wilcoxon ablation may use pseudoreplicated observations
-
-Evidence:
-- The ablation loops over the same 15 Classic-15 instances for each of three training seeds.
-- It flattens the 3 x 15 values into 45 observations:
-      full_pooled = np.array(abl_inst_gaps[full_label]).flatten()
-- Wilcoxon tests compare the flattened vectors.
-
-Impact:
-- The same benchmark instance is repeated across seeds. These observations are clustered by instance and are not 45 independent benchmark instances.
-- Treating all 45 as independent can make p-values appear more significant than warranted.
-- The 3 seeds measure training variability, not an expansion of the benchmark suite from 15 to 45 independent instances.
-
-Required correction:
-- Prefer first averaging each method's gap over seeds for each of the 15 instances, then conduct paired tests across the 15 instance-level means; report the limitation that n=15.
-- Alternatively use a hierarchical/mixed-effects analysis with instance and seed structure.
-- Report per-seed means and variability, and avoid claiming a large independent sample size of 45.
-
-========================================================================
-3. IMPORTANT BASELINE AND EXPERIMENT DESIGN LIMITATIONS
-========================================================================
-
-[HIGH/MEDIUM] 3.1 Neural baselines are custom approximations, not demonstrated official reproductions
-
-Evidence:
-- The notebook defines custom L2D_GIN_Model, ScheduleNet_GNN_Model and DiffusionEdgeGNN_Model classes.
-- The training/loading function is train_or_load_baseline_models.
-- The visible code and saved labels refer to ridge-fitted readouts / custom training and checkpoint files.
-- The notebook calls them "live" baselines, but executing a custom implementation live does not establish equivalence to the original published method.
-
-Impact:
-- Results can support comparisons against these particular custom baselines.
-- They do not, without further validation, establish that SDV beats the original L2D, ScheduleNet or DIFUSCO/L2S methods.
-- The labels in plots/tables should make the approximation explicit.
-
-Required correction:
-- Document architecture, objective, training data, training procedure, hyperparameters, checkpoint provenance and inference procedure for each baseline.
-- Validate against official code/configurations where possible.
-- Otherwise rename them consistently, e.g. "L2D-inspired GIN (custom ridge readout)", "ScheduleNet-inspired GNN (custom)", and "custom diffusion-edge baseline".
-- Do not claim superiority over the original published methods.
-
-[MEDIUM] 3.2 Classical N5 baseline is a mode of the proposed solver, not a separate implementation
-
-Evidence:
-- classical_n5_tabu_schedule is a wrapper around solve_sdv_dggf with:
-      priority_mode="classical"
-      use_consensus=False
-      use_n7=False
-      n_starts=1
-- The main solver still shares the same verification and local-search implementation.
-
-Impact:
-- This is useful as an ablation of priority generation / consensus / N7 options.
-- It should not be presented as an independently implemented canonical Nowicki-Smutnicki N5 tabu-search baseline without a detailed equivalence argument.
-- The current runtime is further affected by the unnecessary GNN computation described above.
-
-Required correction:
-- Call it "classical-priority N5-only ablation" or equivalent.
-- If claiming a canonical N5 baseline, implement or validate the published algorithm separately.
-
-[MEDIUM] 3.3 Search budgets differ in the live baseline comparison
-
-Evidence:
-- The classical N5 wrapper is called with max_iters=55 and n_starts=1.
-- SDV is called with max_iters=45 and n_starts=3.
-- Other methods use their own decode/iteration settings (e.g. diffusion uses a fixed number of steps).
-
-Impact:
-- These are different algorithm configurations and work budgets.
-- A quality comparison can still be useful, but it is not a controlled equal-iteration comparison.
-- Runtime comparisons need to be reported separately with consistent timing boundaries.
-
-Required correction:
-- State the configuration for each baseline in the table or methods section.
-- Include a budget-sensitivity experiment or explain why the selected settings are appropriate.
-- Avoid calling the comparison "equal-budget" unless the actual resource budget is defined and matched.
-
-[MEDIUM] 3.4 Hyperparameter tuning on Val-24 is better than tuning on Classic-15, but still needs strict separation
-
-Evidence:
-- Cell 9 now performs GNN depth, hidden-dimension, learning-rate and consensus-threshold sweeps using Val-24.
-- The notebook markdown describes 192 train / 24 validation synthetic instances.
-- The Classic-15 benchmark is used for final reported evaluation and ablation.
-
-Positive finding:
-- This is a meaningful improvement over tuning directly on the final Classic-15 evaluation set.
+I reviewed both updated notebooks. There are some genuine improvements, particularly in the real-life DAG notebook, but I would not consider the experimental methodology fully corrected yet.
+1. What has improved?
+Issue from previous audit	Current status
+Unnecessary GNN inference inside the classical DAG baseline timer	Fixed
+OR-Tools DAG timing excludes model construction	Fixed
+JSSP SDV vs classical N5 timing asymmetry	Still present
+JSSP conclusion contradicts its result table	Still present
+3-seed ablation statistical concern	Still present
+GPU execution claim	Not demonstrated
 
-Remaining risks:
-- The validation references are generated using a 2-second CP-SAT run, which may not prove optimality for every validation instance.
-- Hyperparameter selection and final reporting should explicitly say that Val-24 is a validation set and its CP-SAT solutions are reference incumbents unless proven optimal.
-- Keep the 15 Classic instances untouched until final model/configuration selection is complete.
+2. Remaining problems in the real-life DAG notebook
+There are three particularly important findings.
 
-Required correction:
-- Record selected hyperparameters and the selection rule before the final test run.
-- Do not describe a 2-second CP-SAT incumbent as an optimum unless CP-SAT status is OPTIMAL.
-- Keep all final benchmark results out of tuning decisions.
+A. The evaluation is still sequential, not parallel.
 
-========================================================================
-4. DATA, TRAINING, AND REPRODUCIBILITY
-========================================================================
+The code says it performs parallel CPU evaluation, but actually uses:
+sdv_results = [_solve_one_sdv_worker(a) for a in worker_args]
 
-[MEDIUM] 4.1 Saved execution is CPU fallback, not GPU execution
 
-Evidence:
-- The saved output from the setup cell states:
-      [CPU] CUDA not detected; running PyTorch on CPU fallback
-- The source has conditional CUDA detection and may use GPU if one is available in a future run.
 
-Impact:
-- The saved run does not demonstrate GPU acceleration.
-- Notebook headings/comments that say GPU-accelerated should not be used to describe this saved execution.
-- This is not inherently a problem if CPU execution is the intended configuration; the paper should accurately report it.
+This executes the instances sequentially. The notebook's claim of parallel CPU evaluation is therefore inaccurate.
 
-Required correction:
-- State "CPU run" for the saved results.
-- If GPU results are claimed, provide a fresh run log showing device name, CUDA availability, precision mode and timing.
+B. The saved execution is CPU-only.
 
-[MEDIUM] 4.2 Checkpoint provenance and reproducibility need stronger reporting
+The output explicitly reports:
+[CPU] CUDA not detected; running PyTorch on CPU fallback
 
-Evidence:
-- The notebook trains/loads the proposed GNN checkpoint and trains/loads baseline models.
-- The audit matrix counts files in the checkpoints directory, but a checkpoint count does not prove that the checkpoint was generated from the current training code/data or that it corresponds to the model used in the reported run.
 
-Impact:
-- A rerun may silently load an old checkpoint and produce different results from a fresh training run.
-- The current audit PASS does not establish provenance.
+The model also reports DataParallel=False. The current results cannot be described as T4 x2 GPU results.
 
-Required correction:
-- Save checkpoint hashes, model configuration, seed, training-data hashes, code/version identifier and training timestamp.
-- Log explicitly whether each model was freshly trained or loaded.
-- Add a force_retrain option for the proposed model as well as baselines, and record it in the run metadata.
-- Preserve the exact environment/package versions.
+C. The OR-Tools comparison is not strictly equal-time.
 
-[MEDIUM] 4.3 The synthetic train/validation split is not the same as a real-world generalisation test
+The code still uses:
+matched_budget_s = max(sdv_ms / 1000.0, 0.05)
 
-Evidence:
-- The notebook states 216 synthetic 10x10 Taillard-protocol instances are split into 192 train and 24 validation.
-- The final evaluation uses public JSPLIB and DMU benchmarks.
 
-Impact:
-- The train/validation separation is useful, and the use of real OR test benchmarks is a strength.
-- However, the synthetic training distribution may still be structurally close to some benchmark families. Zero SHA-1 overlap alone does not prove distributional independence.
-- The validation set is synthetic, so it does not directly measure validation performance on all real benchmark families.
 
-Required correction:
-- Document how synthetic instances are generated and how they differ from test families.
-- Report per-family test results, not only pooled averages.
-- Describe the experiment as zero-shot evaluation on held-out public benchmark instances, not as proof of broad industrial generalisation.
+AirOps SDV averages 34.0 ms, while OR-Tools receives at least 50 ms. That is not an exact equal-time comparison.
 
-[MEDIUM] 4.4 Dataset mapping and benchmark naming need a consistency check
+There is also an important result interpretation: SDV beats MWKR and HEFT, but the saved results do not establish that it beats the best non-SDV baseline overall.
+3. Remaining problems in the JSSP notebook
+The previous major timing issue remains.
+- Classical N5 includes an unnecessary GNN forward pass.
+- SDV excludes its GNN forward pass from the displayed runtime.
+- The saved result reports 2.11% mean gap and 2.99 ms.
+- The conclusion still reports 2.04% and 71.04 ms.
+These need to be corrected before relying on the runtime claims.
+4. Updated overall audit
+Not publication-ready yet
+I have prepared a new audit covering both notebooks, including the confirmed improvements, remaining problems, and a prioritised correction list.
 
-Evidence:
-- The loop uses FT01_FT15_MAP.
-- The comments and printed table headings describe the Classic-15 subset using a different-looking list (e.g. ft06/10/20, la01-05/16-20, abz5-6), while other labels say ft01-ft15.
-- The output title and summary labels should match the actual mapping used.
-
-Impact:
-- Ambiguous benchmark naming makes reproduction and cross-checking difficult.
-- It can cause the paper to describe a different subset from the one actually evaluated.
-
-Required correction:
-- Print the exact 15 benchmark IDs from FT01_FT15_MAP immediately before evaluation.
-- Use the same exact list in code comments, output titles, CSV filenames, paper tables and conclusion.
-- Verify the map against the canonical JSPLIB identifiers.
-
-========================================================================
-5. CLAIMS AND REPORTING THAT NEED QUALIFICATION
-========================================================================
-
-[MEDIUM] 5.1 "100% feasible" must be tied to the tested scope
-
-The notebook includes feasibility verification and reports feasible schedules on benchmark suites. That supports a claim about the tested instances and the implemented verifier. It does not by itself prove universal feasibility for every possible JSSP/DAG input.
-
-Recommended wording:
-"All schedules returned in the evaluated benchmark runs passed the notebook's feasibility checks."
-
-[MEDIUM] 5.2 "Exact optimum" and "BKS hit" must not be conflated
-
-The notebook uses benchmark optimum/BKS values in gap calculations. A zero gap is meaningful only when the reference value is independently established as the optimum. For instances with only a best-known solution, call it a BKS hit, not a proven optimal solution.
-
-Required correction:
-- Keep separate columns for proven optimum, best-known solution, and lower bound.
-- Do not call every zero gap an exact optimum unless the benchmark source certifies optimality.
-
-[MEDIUM] 5.3 Complexity and memory claims need measured scope
-
-The notebook contains a lazy-clique representation and a table comparing estimated memory scaling against explicit clique materialisation. This supports the intended representation-level reduction. It does not automatically establish that the complete end-to-end solver has linear total memory in all input dimensions.
-
-Required correction:
-- State which tensors/representations are included in the memory analysis.
-- Measure peak process memory on representative sizes, including local search, temporary arrays and CP-SAT separately.
-- Distinguish linear activation/graph-representation memory from total algorithm memory and runtime complexity.
-
-[MEDIUM] 5.4 Statistical significance is not the same as practical significance
-
-The notebook reports Wilcoxon p-values for paired comparisons. These should be accompanied by:
-- sample size and exact pairing unit;
-- median/mean paired difference and confidence interval;
-- win/tie/loss counts;
-- multiple-comparison correction where many baselines/configurations are tested;
-- clear distinction between benchmark instances and training seeds.
-
-Avoid relying on p-values alone to establish superiority.
-
-========================================================================
-6. LOWER-SEVERITY PRESENTATION AND MAINTENANCE ISSUES
-========================================================================
-
-[LOW] 6.1 Several markdown descriptions are stale or duplicated
-Examples visible in the notebook include repeated wording such as "linear-memory linear-memory" and "sequential sequential", as well as claims that may no longer match the saved execution.
-
-[LOW] 6.2 GPU-oriented headings conflict with the saved CPU fallback
-Rename or qualify headings and descriptions for the actual run environment.
-
-[LOW] 6.3 The audit matrix is self-certifying
-The code hard-codes "PASS" statuses after calculating limited evidence. A programmatic check should evaluate explicit assertions and return PASS / PARTIAL / FAIL / NOT TESTED, rather than assigning PASS unconditionally.
-
-[LOW] 6.4 Saved outputs should be refreshed
-The notebook contains saved outputs and markdown claims that do not consistently agree. Clear outputs and execute all cells in order in a clean environment before creating the final submission version.
-
-========================================================================
-7. WHAT LOOKS SOUND OR PROMISING
-========================================================================
-
-The following are positive aspects visible in the notebook:
-
-- The notebook embeds benchmark data and includes parsing/validation code, which helps portability.
-- It uses time.perf_counter(), an appropriate monotonic high-resolution timer.
-- It contains explicit feasibility verification routines and reports schedule feasibility.
-- It separates synthetic training/validation instances from the public OR benchmark evaluation.
-- The hyperparameter sweep in the inspected version uses Val-24 rather than directly tuning on Classic-15.
-- It includes multiple benchmark families and reports per-family results, rather than relying exclusively on a single small benchmark.
-- It includes ablations for random, classical and GNN priorities, consensus locking and N7 moves.
-- It attempts paired non-parametric statistical comparisons.
-- The saved setup output clearly identifies CPU fallback, which is useful execution provenance.
-
-These strengths should be retained while fixing the issues above.
-
-========================================================================
-8. PRIORITISED ACTION PLAN
-========================================================================
-
-P0 — Fix before relying on runtime claims or submitting the paper
-[ ] Fix timing asymmetry: no unused GNN pass in classical mode.
-[ ] Report SDV end-to-end time and solver-only time separately.
-[ ] Make CP-SAT timing boundary explicit and comparable; report worker count and actual elapsed time.
-[ ] Reconcile 2.11% / 2.99 ms live output with 2.04% / 71.04 ms conclusion.
-[ ] Regenerate every table, figure, abstract and conclusion from one final run.
-[ ] Replace unconditional audit PASS labels with evidence-based statuses.
-
-P1 — Fix before making baseline-superiority claims
-[ ] Document whether each neural baseline is official or custom.
-[ ] Rename custom baselines to avoid implying faithful reproduction.
-[ ] Describe the N5 wrapper as an ablation unless a separate canonical implementation is validated.
-[ ] Correct the 3-seed Wilcoxon analysis for repeated instances.
-[ ] Publish exact benchmark IDs and confirm the Classic-15 mapping.
-[ ] Clarify optimum vs BKS vs lower-bound references.
-
-P2 — Improve reproducibility and presentation
-[ ] Add checkpoint hashes and fresh-train/load provenance.
-[ ] Record package versions, CPU/GPU, worker counts, seeds and run timestamp.
-[ ] Repeat timing measurements after warm-up; randomise method order and report median/IQR.
-[ ] Refresh all saved outputs from a clean kernel.
-[ ] Correct stale wording and GPU/CPU descriptions.
-[ ] Add peak-memory measurements and clarify the scope of complexity claims.
-
-========================================================================
-9. FINAL ASSESSMENT
-========================================================================
-
-The notebook is a promising experimental implementation, but the current evidence should not be presented as a fully fair, fully reproducible comparison across all methods.
-
-The scheduling-quality results may still be valid; the timing defects do not automatically invalidate makespan values. However, the runtime superiority claim is not currently supported by a clean apples-to-apples measurement. The baseline claims also need more careful naming and validation, and the notebook's own conclusion must be reconciled with its saved result tables.
-
-Recommended status:
-- Core solver implementation: promising; requires fresh end-to-end execution and independent validation.
-- Feasibility on evaluated cases: supported by the notebook's reported checks, subject to rerun.
-- Makespan quality on listed benchmark sets: potentially supportable after result reconciliation.
-- Runtime superiority: NOT ESTABLISHED by the current timing code.
-- Equal-time CP-SAT superiority: NOT ESTABLISHED as a strict end-to-end/equal-compute claim.
-- Superiority over original published neural baselines: NOT ESTABLISHED by the custom baseline implementations.
-- Publication readiness: NOT READY until P0 and P1 issues are addressed.
-
-This audit is based on static inspection of the named notebook and its saved outputs. It is not a guarantee that every cell executes successfully in a clean environment, nor a proof that the underlying algorithm is mathematically incorrect.
+Download the updated overall audit.txt⁠
+
+My recommendation: Fix the JSSP timing and reporting problems first, then correct the DAG notebook's parallelism and equal-budget claims. I would preserve the existing makespan experiments for now rather than assume their results are invalid: the main concerns are currently about experimental fairness, interpretation, and reporting.

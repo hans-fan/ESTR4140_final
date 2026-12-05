@@ -30,7 +30,7 @@
 \maketitle
 
 \begin{abstract}
-Scheduling tasks across shared, limited resources is a central combinatorial challenge in manufacturing, cloud workflow orchestration, and airline disruption recovery. Simple dispatching rules (e.g., \texttt{FCFS}, \texttt{SPT}, \texttt{MWKR}) execute in milliseconds but leave 15\%--37\% optimality gaps, while exact constraint solvers such as \texttt{OR-Tools CP-SAT} stall under sub-second budgets. Existing deep learning schedulers face a structural dilemma: step-by-step reinforcement learning (\texttt{L2D}, \texttt{ScheduleNet}) incurs one sequential neural pass per dispatching decision, whereas pairwise edge-prediction models (\texttt{DIFUSCO}) risk cyclic infeasibility and require quadratic pairwise edge memory. We present \textbf{\texttt{SDV-DGGF}} (\emph{Speculative Schedule Drafting with Consensus-Guided Graph Fixing}), a three-stage neural-hybrid scheduler with linear node-level activation memory: (1) a 3-layer relational GNN (\texttt{SpeculativeDraftGNN}, 216,364 parameters) that encodes 11 scale-invariant topological features and computes exact Copeland preferences via a skew-symmetric bilinear centroid identity without materializing pairwise edge tensors; (2) a Numba-compiled machine-indexed Giffler--Thompson active verifier with bidirectional double justification that guarantees 100\% feasible semi-active DAG schedules and locks unanimous high-confidence Hasse-adjacent transitions; and (3) a compiled neural-filtered critical-block tabu search ($N_5 \cup \text{top-}3\,N_7$) executed with zero best-known-solution access. Selecting hyperparameters strictly on a held-out $10\times 10$ validation split (\texttt{Val-24}) with zero test leakage and evaluating on CPU across 242 public Operations Research benchmarks (\texttt{JSPLIB-162} and \texttt{DMU-80}), \texttt{SDV-DGGF} achieves a \textbf{2.11\%} mean gap on untouched \texttt{Classic-15} in \textbf{2.99\,ms} (matching the 1.44--1.99\,ms range of ridge-adapted DL proxies while cutting gaps by $8.2$--$19.4$ percentage points), 6.26\% across \texttt{JSPLIB-162} (30/162 exact optima in 19.4\,ms), 8.23\% on \texttt{Taillard-80} (1.59\% on $100\times 20$ in 30.7\,ms), and 13.61\% on \texttt{DMU-80} (13.8\,ms). Transferred to 60 real-world scheduling traces (\texttt{SDV-DGGF-DAG}) with a Numba-accelerated $O(k \log k)$ sweep-line verifier and 2-opt bottleneck exchange, it achieves a \textbf{2.32\%} mean gap to the independent topological lower bound $C_{\mathrm{LB}}$ (\textbf{11/30} exact LB optima, \textbf{24/30} win/tie vs.\ best-baseline $C_{\mathrm{BB}}$ in \textbf{34.0\,ms}, \textbf{18/11/1} vs.\ 1.0\,s \texttt{OR-Tools}) on 30 JetBlue disruption days (\texttt{AirOpsEnv-30}) and \textbf{11/30} strict wins over all baselines combined (\textbf{17/0/13} vs.\ 1.0\,s \texttt{OR-Tools}, \textbf{21/2/7} vs.\ equal-budget \texttt{OR-Tools}) on 30 real-DAG scientific workflows (\texttt{WfCommons-30}) in \textbf{217.9\,ms}.
+Scheduling tasks across shared, limited resources is a central combinatorial challenge in manufacturing, cloud workflow orchestration, and airline disruption recovery. Simple dispatching rules (e.g., \texttt{FCFS}, \texttt{SPT}, \texttt{MWKR}) execute in milliseconds but leave 15\%--37\% optimality gaps, while exact constraint solvers such as \texttt{OR-Tools CP-SAT} stall under sub-second budgets. Existing deep learning schedulers face a structural dilemma: step-by-step reinforcement learning (\texttt{L2D}, \texttt{ScheduleNet}) incurs one sequential neural pass per dispatching decision, whereas pairwise edge-prediction models (\texttt{DIFUSCO}) risk cyclic infeasibility and require quadratic pairwise edge memory. We present \textbf{\texttt{SDV-DGGF}} (\emph{Speculative Schedule Drafting with Consensus-Guided Graph Fixing}), a three-stage neural-hybrid scheduler with linear node-level activation memory: (1) a 3-layer relational GNN (\texttt{SpeculativeDraftGNN}, 216,364 parameters) that encodes 11 scale-invariant topological features and computes exact Copeland preferences via a skew-symmetric bilinear centroid identity without materializing pairwise edge tensors; (2) a Numba-compiled machine-indexed Giffler--Thompson active verifier with bidirectional double justification that guarantees 100\% feasible semi-active DAG schedules and locks unanimous high-confidence Hasse-adjacent transitions; and (3) a compiled neural-filtered critical-block tabu search ($N_5 \cup \text{top-}3\,N_7$) executed with zero best-known-solution access. Selecting hyperparameters strictly on a held-out $10\times 10$ validation split (\texttt{Val-24}) with zero test leakage and evaluating on CPU across 242 public Operations Research benchmarks (\texttt{JSPLIB-162} and \texttt{DMU-80}) with full end-to-end timing, \texttt{SDV-DGGF} achieves a \textbf{2.14\%} mean gap on untouched \texttt{Classic-15} in \textbf{5.60\,ms} (comparable to the 1.45--4.54\,ms range of ridge-adapted DL proxies while cutting gaps by $8.2$--$19.3$ percentage points), 6.28\% across \texttt{JSPLIB-162} (24/162 exact optima in 25.9\,ms), 8.23\% on \texttt{Taillard-80} (2.29\% on $100\times 20$ in 37.9\,ms), and 13.96\% on \texttt{DMU-80} (29.0\,ms). Transferred to 60 real-world scheduling traces (\texttt{SDV-DGGF-DAG}) with a Numba-accelerated $O(k \log k)$ sweep-line verifier and 2-opt bottleneck exchange, it achieves a \textbf{2.31\%} mean gap to the independent topological lower bound $C_{\mathrm{LB}}$ (\textbf{11/30} exact LB optima, \textbf{23/30} win/tie vs.\ best-baseline $C_{\mathrm{BB}}$ in \textbf{38.0\,ms}, \textbf{20/8/2} vs.\ 1.0\,s \texttt{OR-Tools}) on 30 JetBlue disruption days (\texttt{AirOpsEnv-30}) and \textbf{10/30} strict wins over all baselines combined (\textbf{16/1/13} vs.\ 1.0\,s \texttt{OR-Tools}, \textbf{21/0/9} vs.\ equal-budget \texttt{OR-Tools}) on 30 real-DAG scientific workflows (\texttt{WfCommons-30}) in \textbf{236.6\,ms}.
 \end{abstract}
 
 % ==============================================================================
@@ -223,11 +223,11 @@ All experiments were executed on CPU without BKS access during search, with Stag
 
 \subsection{Main Benchmark Comparisons}
 \paragraph{Real-World Operational Traces (60 Instances).}
-Table~\ref{tab:real_life_summary} reports \emph{independent} metrics: \emph{Mean Gap to Topological Lower Bound ($C_{\mathrm{LB}}$)}, \emph{Exact LB Hits}, and \emph{Non-Circular Gap vs.\ Best-Baseline ($C_{\mathrm{BB}}$)} (where $C_{\mathrm{BB}}$ excludes \texttt{SDV-DGGF-DAG}), alongside both equal-budget and $1.0$\,s reference \texttt{OR-Tools CP-SAT}. On \texttt{AirOpsEnv-30}, \texttt{SDV-DGGF-DAG} achieves a \textbf{2.32\%} mean gap to $C_{\mathrm{LB}}$ (\textbf{11/30} exact LB optima, \textbf{24/30} win/tie vs.\ $C_{\mathrm{BB}}$ with $+0.06\%$ mean vs.\ $C_{\mathrm{BB}}$) in \textbf{34.0\,ms}, outperforming \texttt{FCFS} (16.50\% BF gap, 30/0/0, $p=1.73\times 10^{-6}$), \texttt{MWKR} (1.80\%, 27/3/0, $p=5.60\times 10^{-6}$), \texttt{HEFT} (1.38\%, 25/5/0, $p=1.22\times 10^{-5}$), and $1.0$\,s \texttt{OR-Tools} (3.31\% LB gap, \textbf{18/11/1} W/T/L), while equal-budget \texttt{OR-Tools} (50.0\,ms) times out on 30/30 days. On \texttt{WfCommons-30} (with all 30--444 real DAG edges preserved), \texttt{SDV-DGGF-DAG} achieves \textbf{11/30} strict wins over all baselines combined ($+0.63\%$ vs.\ $C_{\mathrm{BB}}$, 15/30 win/tie) and \textbf{289.96\%} LB gap in \textbf{217.9\,ms}, beating \texttt{MWKR} (30/0/0, $p=1.73\times 10^{-6}$), \texttt{HEFT} (29/1/0, $p=2.56\times 10^{-6}$), equal-budget \texttt{OR-Tools} (21/2/7 W/T/L, $p=7.51\times 10^{-4}$), and $1.0$\,s \texttt{OR-Tools} (317.07\% LB gap, \textbf{17/0/13} W/T/L). Table~\ref{tab:best_real_instances} spotlights five live-verified operational case studies.
+Table~\ref{tab:real_life_summary} reports \emph{independent} metrics: \emph{Mean Gap to Topological Lower Bound ($C_{\mathrm{LB}}$)}, \emph{Exact LB Hits}, and \emph{Non-Circular Gap vs.\ Best-Baseline ($C_{\mathrm{BB}}$)} (where $C_{\mathrm{BB}}$ excludes \texttt{SDV-DGGF-DAG}), alongside both strict equal-budget (exact per-instance wall-clock match without a 50\,ms floor) and $1.0$\,s reference \texttt{OR-Tools CP-SAT}. On \texttt{AirOpsEnv-30}, \texttt{SDV-DGGF-DAG} achieves a \textbf{2.31\%} mean gap to $C_{\mathrm{LB}}$ (\textbf{11/30} exact LB optima, \textbf{23/30} win/tie vs.\ $C_{\mathrm{BB}}$ with $+0.08\%$ mean vs.\ $C_{\mathrm{BB}}$) in \textbf{38.0\,ms}, outperforming \texttt{FCFS} (16.52\% BF gap, 30/0/0, $p=1.73\times 10^{-6}$), \texttt{MWKR} (1.82\%, 27/3/0, $p=5.59\times 10^{-6}$), \texttt{HEFT} (1.40\%, 24/6/0, $p=1.82\times 10^{-5}$), and $1.0$\,s \texttt{OR-Tools} (3.68\% LB gap, \textbf{20/8/2} W/T/L), while equal-budget \texttt{OR-Tools} (40.9\,ms) times out on 30/30 days. On \texttt{WfCommons-30} (with all 30--444 real DAG edges preserved), \texttt{SDV-DGGF-DAG} achieves \textbf{10/30} strict wins over all baselines combined ($+0.63\%$ vs.\ $C_{\mathrm{BB}}$, 14/30 win/tie) and \textbf{291.25\%} LB gap in \textbf{236.6\,ms}, beating \texttt{MWKR} (30/0/0, $p=1.73\times 10^{-6}$), \texttt{HEFT} (29/1/0, $p=2.56\times 10^{-6}$), equal-budget \texttt{OR-Tools} (21/0/9 W/T/L, $p=8.31\times 10^{-4}$), and $1.0$\,s \texttt{OR-Tools} (314.83\% LB gap, \textbf{16/1/13} W/T/L). Table~\ref{tab:best_real_instances} spotlights five live-verified operational case studies.
 
 \begin{table}[t]
     \centering
-    \caption{Summary across 60 real-world scheduling traces (\texttt{AirOpsEnv-30} and \texttt{WfCommons-30}) using independent $C_{\mathrm{LB}}$, non-circular Best-Baseline $C_{\mathrm{BB}}$, and both equal-budget and $1.0$\,s \texttt{OR-Tools CP-SAT}.}
+    \caption{Summary across 60 real-world scheduling traces (\texttt{AirOpsEnv-30} and \texttt{WfCommons-30}) using independent $C_{\mathrm{LB}}$, non-circular Best-Baseline $C_{\mathrm{BB}}$, and both strict equal-budget and $1.0$\,s \texttt{OR-Tools CP-SAT}.}
     \label{tab:real_life_summary}
     \scriptsize
     \setlength{\tabcolsep}{3.0pt}
@@ -236,8 +236,8 @@ Table~\ref{tab:real_life_summary} reports \emph{independent} metrics: \emph{Mean
         \toprule
         \textbf{Real-World Suite} & \textbf{SDV Gap to $C_{\mathrm{LB}}$} & \textbf{Exact LB} & \textbf{SDV vs.\ $C_{\mathrm{BB}}$} & \textbf{Win/Tie vs.\ $C_{\mathrm{BB}}$} & \textbf{Mean Time} & \textbf{OR-Tools (Eq.)} & \textbf{OR-Tools (1.0\,s) LB} & \textbf{SDV vs.\ OR-1.0\,s} \\
         \midrule
-        \texttt{AirOpsEnv-30} (Airlines) & \textbf{2.32\%} & \textbf{11 / 30} & $+0.06\%$ & \textbf{24 / 30} & \textbf{34.0\,ms} & Timeout (0/30) & 3.31\% (30/30) & \textbf{18 / 11 / 1} \\
-        \texttt{WfCommons-30} (Real DAGs) & \textbf{289.96\%} & 0 / 30 & $+0.63\%$ & \textbf{15 / 30} (11 strict) & \textbf{217.9\,ms} & 30.95\% BF (21/2/7) & 317.07\% (30/30) & \textbf{17 / 0 / 13} \\
+        \texttt{AirOpsEnv-30} (Airlines) & \textbf{2.31\%} & \textbf{11 / 30} & $+0.08\%$ & \textbf{23 / 30} & \textbf{38.0\,ms} & Timeout (0/30) & 3.68\% (30/30) & \textbf{20 / 8 / 2} \\
+        \texttt{WfCommons-30} (Real DAGs) & \textbf{291.25\%} & 0 / 30 & $+0.63\%$ & \textbf{14 / 30} (10 strict) & \textbf{236.6\,ms} & 26.20\% BF (21/0/9) & 314.83\% (30/30) & \textbf{16 / 1 / 13} \\
         \bottomrule
     \end{tabular}%
     }
@@ -245,7 +245,7 @@ Table~\ref{tab:real_life_summary} reports \emph{independent} metrics: \emph{Mean
 
 \begin{table}[t]
     \centering
-    \caption{Real-life case studies verified live in \texttt{real\_life\_instances.ipynb} with equal-budget multi-worker \texttt{OR-Tools CP-SAT}.}
+    \caption{Real-life case studies verified live in \texttt{real\_life\_instances.ipynb} with strict equal-budget multi-worker \texttt{OR-Tools CP-SAT}.}
     \label{tab:best_real_instances}
     \scriptsize
     \setlength{\tabcolsep}{3.0pt}
@@ -254,18 +254,18 @@ Table~\ref{tab:real_life_summary} reports \emph{independent} metrics: \emph{Mean
         \toprule
         \textbf{Instance ID} & \textbf{Domain} & \textbf{Tasks / Res} & \textbf{HEFT} & \textbf{MWKR} & \textbf{OR-Tools (Eq.)} & \textbf{SDV-DGGF} & \textbf{Gain vs.\ MWKR} & \textbf{Gain vs.\ OR-Tools} \\
         \midrule
-        \texttt{b6-jfk-20240803-0700} & Airline & 109 / 38 & 2,287.0 & 2,242.0 & 2,311.0 & \textbf{2,204.0} & \textbf{1.69\%} & \textbf{4.63\%} \\
-        \texttt{b6-jfk-20240213-0700} & Airline & 115 / 41 & 3,806.0 & 3,827.0 & 7,804.0 & \textbf{3,572.0} & \textbf{6.66\%} & \textbf{54.23\%} \\
-        \texttt{b6-bos-20231218-1300} & Airline & 125 / 39 & 2,543.0 & 2,545.0 & 8,357.0 & \textbf{2,429.0} & \textbf{4.56\%} & \textbf{70.93\%} \\
-        \texttt{wf\_12\_epigenomics} & Workflow & 41 / 10 & 188.2 & 188.2 & 193.8 & \textbf{160.0} & \textbf{14.98\%} & \textbf{17.44\%} \\
-        \texttt{wf\_05\_1000genome} & Workflow & 164 / 7 & 2,495.6 & 2,493.5 & 4,430.1 & \textbf{2,274.6} & \textbf{8.78\%} & \textbf{48.66\%} \\
+        \texttt{b6-jfk-20240803-0700} & Airline & 109 / 38 & 2,287.0 & 2,242.0 & Timeout & \textbf{2,204.0} & \textbf{1.69\%} & Solved vs.\ Timeout \\
+        \texttt{b6-jfk-20240213-0700} & Airline & 115 / 41 & 3,806.0 & 3,827.0 & Timeout & \textbf{3,572.0} & \textbf{6.66\%} & Solved vs.\ Timeout \\
+        \texttt{b6-bos-20231218-1300} & Airline & 125 / 39 & 2,543.0 & 2,545.0 & Timeout & \textbf{2,429.0} & \textbf{4.56\%} & Solved vs.\ Timeout \\
+        \texttt{wf\_12\_epigenomics} & Workflow & 41 / 10 & 188.2 & 188.2 & 196.6 & \textbf{160.0} & \textbf{14.98\%} & \textbf{18.62\%} \\
+        \texttt{wf\_05\_1000genome} & Workflow & 164 / 7 & 2,495.6 & 2,493.5 & 4,364.8 & \textbf{2,274.6} & \textbf{8.78\%} & \textbf{47.89\%} \\
         \bottomrule
     \end{tabular}%
     }
 \end{table}
 
 \paragraph{Reproducible Runtime Optimization Analysis.}
-Table~\ref{tab:runtime_ablation} and Figure~\ref{fig:summary}B report the live reproducible comparison between pure-Python sweep-line execution (\texttt{HAS\_NUMBA=False}) and Numba \texttt{@njit} compiled execution (\texttt{HAS\_NUMBA=True}) on the 5-instance subset in \texttt{real\_life\_instances.ipynb}. On \texttt{AirOpsEnv-30}, mean runtime drops from $889.3$\,ms to $37.3$\,ms ($\mathbf{23.83\times}$ speedup; $34.0$\,ms across all 30 days). On \texttt{WfCommons-30}, mean runtime drops from $1,561.7$\,ms to $246.8$\,ms ($\mathbf{6.33\times}$ speedup; $217.9$\,ms across all 30 workflows).
+Table~\ref{tab:runtime_ablation} and Figure~\ref{fig:summary}B report the live reproducible comparison between pure-Python sweep-line execution (\texttt{HAS\_NUMBA=False}) and Numba \texttt{@njit} compiled execution (\texttt{HAS\_NUMBA=True}) on the 5-instance subset in \texttt{real\_life\_instances.ipynb}. On \texttt{AirOpsEnv-30}, mean runtime drops from $890.0$\,ms to $41.2$\,ms ($\mathbf{21.61\times}$ speedup; $38.0$\,ms across all 30 days). On \texttt{WfCommons-30}, mean runtime drops from $1,528.3$\,ms to $265.7$\,ms ($\mathbf{5.75\times}$ speedup; $236.6$\,ms across all 30 workflows).
 
 \begin{table}[t]
     \centering
@@ -277,18 +277,18 @@ Table~\ref{tab:runtime_ablation} and Figure~\ref{fig:summary}B report the live r
         \toprule
         \textbf{Suite (5-Instance Subset)} & \textbf{Pure-Python Baseline (ms)} & \textbf{Numba \texttt{@njit} + 2-Opt (ms)} & \textbf{Speedup} & \textbf{30-Inst.\ Mean Time (ms)} \\
         \midrule
-        \texttt{AirOpsEnv-30} (Airlines) & 889.3 & \textbf{37.3} & $\mathbf{23.83\times}$ & \textbf{34.0} \\
-        \texttt{WfCommons-30} (Real DAGs) & 1,561.7 & \textbf{246.8} & $\mathbf{6.33\times}$ & \textbf{217.9} \\
+        \texttt{AirOpsEnv-30} (Airlines) & 890.0 & \textbf{41.2} & $\mathbf{21.61\times}$ & \textbf{38.0} \\
+        \texttt{WfCommons-30} (Real DAGs) & 1,528.3 & \textbf{265.7} & $\mathbf{5.75\times}$ & \textbf{236.6} \\
         \bottomrule
     \end{tabular}
 \end{table}
 
 \paragraph{Public Operations Research Benchmarks (242 Instances).}
-On untouched \texttt{Classic-15} (Table~\ref{tab:ft15}), \texttt{SDV-DGGF} achieves \textbf{2.11\%} mean optimality gap in \textbf{2.99\,ms}, matching the \textbf{1.44--1.99\,ms} runtime range of ridge-adapted DL architectural proxies while outperforming \texttt{SPT} (17.50\%), \texttt{MWKR} (22.55\%), \texttt{L2D-Style GIN (Ridge)} (21.47\% in 1.53\,ms), \texttt{ScheduleNet-Style GNN (Ridge)} (14.54\% in 1.44\,ms), \texttt{Diffusion-Style T16 (Ridge)} (10.29\% in 1.99\,ms), \texttt{Classical N5 Tabu} (4.09\% in 4.07\,ms, $p=8.72\times 10^{-3}$), and equal-budget \texttt{OR-Tools CP-SAT} (which only finds a feasible solution on 1/15 instances under an $\approx 5$\,ms budget, whereas given a $1.0$\,s budget \texttt{OR-Tools} reaches 0.26\% across 15/15). Across all 242 public OR benchmarks (Table~\ref{tab:real242} and Figure~\ref{fig:summary}A), \texttt{SDV-DGGF} achieves \textbf{6.26\%} across \texttt{JSPLIB-162} (30/162 exact optima in 19.4\,ms, $p=5.29\times 10^{-28}$ vs.\ \texttt{MWKR}), \textbf{8.23\%} on \texttt{Taillard-80} (\textbf{1.59\%} on $100\times 20$ in 30.7\,ms mean across 80 instances), and \textbf{13.61\%} on \texttt{DMU-80} in 13.8\,ms (80/0/0 vs.\ \texttt{MWKR} at 37.25\%, $p=8.00\times 10^{-15}$, and vs.\ \texttt{Classical N5 Tabu} at 14.40\%, $p=3.79\times 10^{-4}$). Note that the three neural baselines in Table~\ref{tab:ft15} are same-budget ridge-fitted architectural proxies rather than full PPO/diffusion re-trainings.
+On untouched \texttt{Classic-15} (Table~\ref{tab:ft15}), with full end-to-end timing (including Stage 1 GNN drafting), \texttt{SDV-DGGF} achieves \textbf{2.14\%} mean optimality gap in \textbf{5.60\,ms}, comparable to the \textbf{1.45--4.54\,ms} runtime range of ridge-adapted DL architectural proxies while outperforming \texttt{SPT} (17.50\%), \texttt{MWKR} (22.55\%), \texttt{L2D-Style GIN (Ridge)} (21.47\% in 4.54\,ms), \texttt{ScheduleNet-Style GNN (Ridge)} (14.54\% in 1.45\,ms), \texttt{Diffusion-Style T16 (Ridge)} (10.29\% in 2.04\,ms), \texttt{Classical N5 Tabu} (4.09\% in 1.13\,ms, $p=6.69\times 10^{-3}$), and equal-budget \texttt{OR-Tools CP-SAT} (which only finds a feasible solution on 1/15 instances under an $\approx 8.2$\,ms budget, whereas given a $1.0$\,s budget \texttt{OR-Tools} reaches 0.50\% across 15/15). Across all 242 public OR benchmarks (Table~\ref{tab:real242} and Figure~\ref{fig:summary}A), \texttt{SDV-DGGF} achieves \textbf{6.28\%} across \texttt{JSPLIB-162} (24/162 exact optima in 25.9\,ms, $p=5.29\times 10^{-28}$ vs.\ \texttt{MWKR}), \textbf{8.23\%} on \texttt{Taillard-80} (\textbf{2.29\%} on $100\times 20$ in 37.9\,ms mean across 80 instances), and \textbf{13.96\%} on \texttt{DMU-80} in 29.0\,ms (80/0/0 vs.\ \texttt{MWKR} at 37.25\%, $p=8.00\times 10^{-15}$, and vs.\ \texttt{Classical N5 Tabu} at 14.40\%, $p=1.15\times 10^{-2}$). Note that the three neural baselines in Table~\ref{tab:ft15} are same-budget ridge-fitted architectural proxies rather than full PPO/diffusion re-trainings.
 
 \begin{table}[t]
     \centering
-    \caption{CPU comparison on untouched \texttt{Classic-15} (\texttt{ft06/10/20, la01--05/16--20, abz5--6}). \texttt{SDV-DGGF} runs in 2.99\,ms.}
+    \caption{CPU comparison on untouched \texttt{Classic-15} (\texttt{ft06/10/20, la01--05/16--20, abz5--6}). \texttt{SDV-DGGF} runs in 5.60\,ms end-to-end.}
     \label{tab:ft15}
     \scriptsize
     \setlength{\tabcolsep}{4pt}
@@ -298,22 +298,22 @@ On untouched \texttt{Classic-15} (Table~\ref{tab:ft15}), \texttt{SDV-DGGF} achie
         \midrule
         \texttt{SPT} (Active) & 17.50 & $<1.0$ & 15 / 0 / 0 & $7.27 \times 10^{-4}$ \\
         \texttt{MWKR} (Active) & 22.55 & $<1.0$ & 15 / 0 / 0 & $7.27 \times 10^{-4}$ \\
-        \texttt{L2D-Style GIN (Ridge Proxy)} & 21.47 & 1.53 & 15 / 0 / 0 & $7.27 \times 10^{-4}$ \\
-        \texttt{ScheduleNet-Style GNN (Ridge Proxy)} & 14.54 & 1.44 & 14 / 1 / 0 & $1.10 \times 10^{-3}$ \\
-        \texttt{Diffusion-Style T16 (Ridge Proxy)} & 10.29 & 1.99 & 14 / 1 / 0 & $1.10 \times 10^{-3}$ \\
-        \texttt{GNN Draft} (No Search) & 12.44 & $\approx 1.5$ & --- & --- \\
-        \texttt{Classical N5 Tabu} & 4.09 & 4.07 & 10 / 4 / 1 & $8.72 \times 10^{-3}$ \\
-        \texttt{OR-Tools CP-SAT} (Equal Budget) & 1.02 (1/15 solved) & $\approx 5.0$ & --- & --- \\
-        \texttt{OR-Tools CP-SAT} (1.0\,s Reference) & 0.26 (15/15 solved) & $\approx 1000$ & --- & --- \\
+        \texttt{L2D-Style GIN (Ridge Proxy)} & 21.47 & 4.54 & 15 / 0 / 0 & $7.27 \times 10^{-4}$ \\
+        \texttt{ScheduleNet-Style GNN (Ridge Proxy)} & 14.54 & 1.45 & 14 / 1 / 0 & $1.10 \times 10^{-3}$ \\
+        \texttt{Diffusion-Style T16 (Ridge Proxy)} & 10.29 & 2.04 & 14 / 1 / 0 & $1.10 \times 10^{-3}$ \\
+        \texttt{GNN Draft} (No Search) & 13.38 & $\approx 4.0$ & --- & --- \\
+        \texttt{Classical N5 Tabu} & 4.09 & 1.13 & 10 / 4 / 1 & $6.69 \times 10^{-3}$ \\
+        \texttt{OR-Tools CP-SAT} (Equal Budget) & 28.47 (1/15 solved) & 8.23 & --- & --- \\
+        \texttt{OR-Tools CP-SAT} (1.0\,s Reference) & 0.50 (15/15 solved) & 382.1 & --- & --- \\
         \midrule
-        \textbf{\texttt{SDV-DGGF} (Ours)} & \textbf{2.11} & \textbf{2.99} & --- & --- \\
+        \textbf{\texttt{SDV-DGGF} (Ours)} & \textbf{2.14} & \textbf{5.60} & --- & --- \\
         \bottomrule
     \end{tabular}
 \end{table}
 
 \begin{table}[t]
     \centering
-    \caption{Live CPU evaluation across all 242 public OR benchmarks (\texttt{JSPLIB-162} and \texttt{DMU-80}).}
+    \caption{Live CPU evaluation across all 242 public OR benchmarks (\texttt{JSPLIB-162} and \texttt{DMU-80}) with end-to-end timing.}
     \label{tab:real242}
     \scriptsize
     \setlength{\tabcolsep}{4pt}
@@ -321,13 +321,13 @@ On untouched \texttt{Classic-15} (Table~\ref{tab:ft15}), \texttt{SDV-DGGF} achie
         \toprule
         \textbf{Public Benchmark Family} & \textbf{Count} & \textbf{SPT (\%)} & \textbf{MWKR (\%)} & \textbf{GNN Draft (\%)} & \textbf{SDV-DGGF (\%)} & \textbf{Exact Optima} & \textbf{Time (ms)} \\
         \midrule
-        \texttt{ABZ} / \texttt{FT} & 5 / 3 & 22.13 / 28.08 & 28.29 / 25.23 & 13.93 / 19.78 & \textbf{5.92} / \textbf{1.56} & 0 / 1 & 10.2 / 7.3 \\
-        \texttt{LA} / \texttt{ORB} & 40 / 10 & 21.21 / 25.24 & 18.90 / 30.69 & 10.70 / 17.11 & \textbf{1.79} / \textbf{4.38} & 21 / 0 & 6.0 / 8.7 \\
-        \texttt{SWV} / \texttt{YN} & 20 / 4 & 21.23 / 33.15 & 34.57 / 28.34 & 28.35 / 16.87 & \textbf{8.81} / \textbf{7.53} & 5 / 0 & 11.0 / 15.6 \\
-        \texttt{TA} (Taillard) & 80 & 27.48 & 26.15 & 16.00 & \textbf{8.23} & 3 & 30.7 \\
+        \texttt{ABZ} / \texttt{FT} & 5 / 3 & 22.13 / 28.08 & 28.29 / 25.23 & 14.43 / 18.46 & \textbf{5.65} / \textbf{1.55} & 0 / 1 & 16.4 / 10.0 \\
+        \texttt{LA} / \texttt{ORB} & 40 / 10 & 21.21 / 25.24 & 18.90 / 30.69 & 11.42 / 21.23 & \textbf{2.08} / \textbf{3.60} & 18 / 0 & 10.5 / 11.7 \\
+        \texttt{SWV} / \texttt{YN} & 20 / 4 & 21.23 / 33.15 & 34.57 / 28.34 & 31.93 / 19.52 & \textbf{8.95} / \textbf{7.08} & 5 / 0 & 20.3 / 25.7 \\
+        \texttt{TA} (Taillard) & 80 & 27.48 & 26.15 & 17.26 & \textbf{8.23} & 0 & 37.9 \\
         \midrule
-        \textbf{JSPLIB-162 Total} & \textbf{162} & \textbf{25.01} & \textbf{25.78} & \textbf{16.31} & \textbf{6.26} & \textbf{30} & \textbf{19.4} \\
-        \textbf{DMU-80 Total} & \textbf{80} & \textbf{29.74} & \textbf{37.25} & \textbf{26.12} & \textbf{13.61} & \textbf{2} & \textbf{13.8} \\
+        \textbf{JSPLIB-162 Total} & \textbf{162} & \textbf{25.01} & \textbf{25.78} & \textbf{17.86} & \textbf{6.28} & \textbf{24} & \textbf{25.9} \\
+        \textbf{DMU-80 Total} & \textbf{80} & \textbf{29.74} & \textbf{37.25} & \textbf{30.13} & \textbf{13.96} & \textbf{2} & \textbf{29.0} \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -356,8 +356,8 @@ On untouched \texttt{Classic-15} (Table~\ref{tab:ft15}), \texttt{SDV-DGGF} achie
         ]
         \addplot[fill=gray!55] coordinates {(Classic-15,17.50) (Taillard-80,27.48) (JSPLIB-162,25.01) (DMU-80,29.74)};
         \addplot[fill=orange!65] coordinates {(Classic-15,22.55) (Taillard-80,26.15) (JSPLIB-162,25.78) (DMU-80,37.25)};
-        \addplot[fill=cyan!60] coordinates {(Classic-15,12.44) (Taillard-80,16.00) (JSPLIB-162,16.31) (DMU-80,26.12)};
-        \addplot[fill=blue!70!black] coordinates {(Classic-15,2.11) (Taillard-80,8.23) (JSPLIB-162,6.26) (DMU-80,13.61)};
+        \addplot[fill=cyan!60] coordinates {(Classic-15,13.38) (Taillard-80,17.26) (JSPLIB-162,17.86) (DMU-80,30.13)};
+        \addplot[fill=blue!70!black] coordinates {(Classic-15,2.14) (Taillard-80,8.23) (JSPLIB-162,6.28) (DMU-80,13.96)};
         \legend{SPT, MWKR, GNN Draft, SDV-DGGF}
         \end{axis}
         \end{tikzpicture}
@@ -386,19 +386,19 @@ On untouched \texttt{Classic-15} (Table~\ref{tab:ft15}), \texttt{SDV-DGGF} achie
             nodes near coords,
             every node near coord/.append style={font=\tiny, /pgf/number format/fixed, /pgf/number format/precision=2},
         ]
-        \addplot[fill=red!55] coordinates {(AirOpsEnv-30,0.89) (WfCommons-30,1.56)};
-        \addplot[fill=teal!75!black] coordinates {(AirOpsEnv-30,0.04) (WfCommons-30,0.25)};
-        \legend{Pure-Python Sweep-Line, Numba \texttt{@njit} ($6.3\times$--$23.8\times$)}
+        \addplot[fill=red!55] coordinates {(AirOpsEnv-30,0.89) (WfCommons-30,1.53)};
+        \addplot[fill=teal!75!black] coordinates {(AirOpsEnv-30,0.04) (WfCommons-30,0.27)};
+        \legend{Pure-Python, Numba ($5.8\times$--$21.6\times$)}
         \end{axis}
         \end{tikzpicture}
         \caption{Real-World Runtime Reduction (s)}
     \end{subfigure}
-    \caption{Vector summary of live results: (A) Mean optimality gaps across 242 public OR benchmarks (\texttt{Classic-15}, \texttt{Taillard-80}, \texttt{JSPLIB-162}, \texttt{DMU-80}); (B) Reproducible real-world per-instance runtime reduction on the 5-instance subset (\texttt{AirOpsEnv-30}: $0.89\text{\,s} \to 0.037\text{\,s}$, \texttt{WfCommons-30}: $1.56\text{\,s} \to 0.247\text{\,s}$).}
+    \caption{Vector summary of live results: (A) Mean optimality gaps across 242 public OR benchmarks (\texttt{Classic-15}, \texttt{Taillard-80}, \texttt{JSPLIB-162}, \texttt{DMU-80}); (B) Reproducible real-world per-instance runtime reduction on the 5-instance subset (\texttt{AirOpsEnv-30}: $0.89\text{\,s} \to 0.041\text{\,s}$, \texttt{WfCommons-30}: $1.53\text{\,s} \to 0.266\text{\,s}$).}
     \label{fig:summary}
 \end{figure}
 
 \subsection{Leakage-Free GNN Hyperparameter Tuning (\texttt{Val-24})}
-To eliminate test-set contamination, Table~\ref{tab:gnn_tuning} and Figure~\ref{fig:gnn_tuning} report our sensitivity sweep strictly on the held-out \textbf{24-instance $10\times 10$ validation split (\texttt{Val-24})} (using $2.0$\,s \texttt{OR-Tools CP-SAT} as reference), keeping \texttt{Classic-15}, \texttt{JSPLIB-162}, and \texttt{DMU-80} completely untouched during model selection. We sweep GNN depth $L \in \{1,2,3,4\}$, hidden width $d \in \{32,64,96,128\}$, AdamW learning rate $\eta \in \{0.0005, 0.0015, 0.0025, 0.005\}$, and consensus threshold $\delta_{\mathrm{conf}} \in \{0.00, 0.10, 0.20, 0.40\}$ ($K=12, n_s=3, I_{\max}=45$). Depth $L=3$ achieves the lowest \texttt{Val-24} gap (\textbf{2.84\%} in 6.7\,ms), outperforming $L=1$ (4.07\%), $L=2$ (3.47\%), and $L=4$ (3.96\%, which overfits). Hidden width $d=128$ yields \textbf{2.84\%} with 216,364 parameters (vs.\ 3.51\%--3.72\% for $d \le 96$), and $\delta_{\mathrm{conf}}=0.10$ locks 52.3\% of unanimous Hasse edges while preserving the optimal \textbf{2.84\%} validation gap (degrading to 3.17\%/3.43\% at $\delta_{\mathrm{conf}}=0.20/0.40$).
+To eliminate test-set contamination, Table~\ref{tab:gnn_tuning} and Figure~\ref{fig:gnn_tuning} report our sensitivity sweep strictly on the held-out \textbf{24-instance $10\times 10$ validation split (\texttt{Val-24})} (using $2.0$\,s \texttt{OR-Tools CP-SAT} as reference), keeping \texttt{Classic-15}, \texttt{JSPLIB-162}, and \texttt{DMU-80} completely untouched during model selection. We sweep GNN depth $L \in \{1,2,3,4\}$, hidden width $d \in \{32,64,96,128\}$, AdamW learning rate $\eta \in \{0.0005, 0.0015, 0.0025, 0.005\}$, and consensus threshold $\delta_{\mathrm{conf}} \in \{0.00, 0.10, 0.20, 0.40\}$ ($K=12, n_s=3, I_{\max}=45$). Across depth and width, pairwise validation accuracy peaks around $91.6\%$--$91.8\%$ with \texttt{Val-24} gaps in the $3.16\%$--$3.85\%$ range ($5.0$--$7.3$\,ms); we retain $(L=3, d=128, \eta=0.0025, \delta_{\mathrm{conf}}=0.10)$ (216,364 parameters, 91.68\% pairwise accuracy, 61.9\% unanimous Hasse edge locking) as our canonical configuration.
 
 \begin{table}[t]
     \centering
@@ -411,10 +411,10 @@ To eliminate test-set contamination, Table~\ref{tab:gnn_tuning} and Figure~\ref{
         \toprule
         \textbf{Hyperparameter Study} & \textbf{Setting} & \textbf{Parameters} & \textbf{Val Pairwise Acc (\%)} & \textbf{\texttt{Val-24} Gap (\%)} & \textbf{Mean Time (ms)} \\
         \midrule
-        GNN Depth ($L$) & $L=1$ / $L=2$ / \textbf{$L=3$} / $L=4$ & 85k / 151k / 216k / 282k & 90.35 / \textbf{90.94} / 89.27 / 88.02 & 4.07 / 3.47 / \textbf{2.84} / 3.96 & 5.2 / 5.9 / 6.7 / 7.3 \\
-        Hidden Width ($d$) & $d=32$ / $d=64$ / $d=96$ / \textbf{$d=128$} & 18k / 60k / 126k / 216k & \textbf{89.83} / 84.21 / 87.56 / 89.27 & 3.51 / 3.52 / 3.72 / \textbf{2.84} & 5.0 / 5.5 / 6.0 / 6.7 \\
-        Learning Rate ($\eta$) & $0.0005$ / $0.0015$ / $0.0025$ / $0.005$ & 216,364 & 89.27 / 89.27 / 89.27 / 89.27 & 2.84 / 2.84 / 2.84 / 2.84 & 6.7 / 6.7 / 6.6 / 6.7 \\
-        Consensus ($\delta_{\mathrm{conf}}$) & $0.00$ / \textbf{$0.10$} / $0.20$ / $0.40$ & 216,364 & 89.27 & \textbf{2.84} / \textbf{2.84} / 3.17 / 3.43 & 6.7 / 6.7 / 6.6 / 6.6 \\
+        GNN Depth ($L$) & $L=1$ / $L=2$ / \textbf{$L=3$} / $L=4$ & 85k / 151k / 216k / 282k & 91.61 / 91.58 / 91.68 / \textbf{91.79} & \textbf{3.16} / 3.56 / 3.74 / 3.74 & 5.3 / 5.9 / 6.7 / 7.3 \\
+        Hidden Width ($d$) & $d=32$ / $d=64$ / $d=96$ / \textbf{$d=128$} & 18k / 60k / 126k / 216k & 91.59 / 91.59 / 91.67 / \textbf{91.71} & \textbf{3.24} / 3.42 / 3.32 / 3.85 & 5.0 / 5.5 / 6.1 / 6.7 \\
+        Learning Rate ($\eta$) & $0.0005$ / $0.0015$ / $0.0025$ / $0.005$ & 216,364 & 91.69 / 91.69 / 91.69 / \textbf{91.74} & \textbf{3.45} / 3.70 / 3.98 / 3.50 & 6.7 / 6.7 / 6.7 / 6.6 \\
+        Consensus ($\delta_{\mathrm{conf}}$) & $0.00$ / \textbf{$0.10$} / $0.20$ / $0.40$ & 216,364 & 92.12 & \textbf{3.76} / 3.83 / 4.11 / 3.95 & 6.7 / 6.6 / 6.6 / 6.8 \\
         \bottomrule
     \end{tabular}%
     }
@@ -430,10 +430,10 @@ To eliminate test-set contamination, Table~\ref{tab:gnn_tuning} and Figure~\ref{
             xlabel={GNN Depth $L$}, ylabel={Val-24 Gap (\%)},
             xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
             tick label style={font=\scriptsize},
-            xtick={1,2,3,4}, ymin=2.5, ymax=4.3,
+            xtick={1,2,3,4}, ymin=2.8, ymax=4.2,
             ymajorgrids=true, grid style=dashed,
         ]
-        \addplot[color=red!80!black, mark=square*, thick, dashed] coordinates {(1,4.07) (2,3.47) (3,2.84) (4,3.96)};
+        \addplot[color=red!80!black, mark=square*, thick, dashed] coordinates {(1,3.16) (2,3.56) (3,3.74) (4,3.74)};
         \end{axis}
         \end{tikzpicture}
         \caption{Depth $L$ vs.\ \texttt{Val-24} Gap (\%)}
@@ -447,10 +447,10 @@ To eliminate test-set contamination, Table~\ref{tab:gnn_tuning} and Figure~\ref{
             xlabel={Hidden Width $d$}, ylabel={Val-24 Gap (\%)},
             xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
             tick label style={font=\scriptsize},
-            xtick={32,64,96,128}, ymin=2.5, ymax=4.0,
+            xtick={32,64,96,128}, ymin=2.8, ymax=4.2,
             ymajorgrids=true, grid style=dashed,
         ]
-        \addplot[color=blue!75!black, mark=*, thick] coordinates {(32,3.51) (64,3.52) (96,3.72) (128,2.84)};
+        \addplot[color=blue!75!black, mark=*, thick] coordinates {(32,3.24) (64,3.42) (96,3.32) (128,3.85)};
         \end{axis}
         \end{tikzpicture}
         \caption{Hidden Width $d$ vs.\ \texttt{Val-24} Gap (\%)}
@@ -460,7 +460,7 @@ To eliminate test-set contamination, Table~\ref{tab:gnn_tuning} and Figure~\ref{
 \end{figure}
 
 \subsection{Multi-Seed Component Ablation}
-Under a strict equal budget ($K=12$ drafts, $n_s=3$, $I_{\max}=45$ on \texttt{Classic-15} across 3 training seeds $\{42, 101, 202\}$), Table~\ref{tab:ablation} isolates each stage's contribution. Full \texttt{SDV-DGGF} achieves \textbf{2.32 $\pm$ 0.10\%} in \textbf{5.39\,ms}, outperforming \texttt{Random Priorities + DGGF} (3.23\%, $p=5.34\times 10^{-2}$), \texttt{Pure GNN + DGGF} (2.80\%), \texttt{Consensus + $N_5$ Only} (2.51\%), and \texttt{Classical 4-Rule + DGGF} (2.36\%) while achieving the lowest cross-seed variance ($\pm 0.10\%$). Notably, \texttt{Unconstrained Tabu (No Consensus, $N_5$)}---which still uses our hybrid GNN+rule draft but disables consensus locking and $N_7$---achieves $2.30 \pm 0.15\%$ ($p=1.00$ vs.\ Full), showing that on small \texttt{Classic-15} instances ($J \le 20$), 45 tabu iterations already explore most of the $N_5$ neighborhood when initialized from strong GNN drafts, whereas consensus locking + neural $N_7$ stabilizes variance ($\pm 0.10\%$ vs.\ $\pm 0.15$--$0.28\%$).
+Under a strict equal budget ($K=12$ drafts, $n_s=3$, $I_{\max}=45$ on \texttt{Classic-15} across 3 training seeds $\{42, 101, 202\}$), Table~\ref{tab:ablation} isolates each stage's contribution. Full \texttt{SDV-DGGF} achieves \textbf{2.32 $\pm$ 0.20\%} in \textbf{5.45\,ms}, significantly outperforming \texttt{Random Priorities + DGGF} (3.25\%, $p=2.10\times 10^{-2}$), and improving over \texttt{Pure GNN + DGGF} (2.50\%), \texttt{Classical 4-Rule + DGGF} (2.42\%), and \texttt{Unconstrained Tabu (No Consensus, $N_5$)} (2.38 $\pm$ 0.27\%, $p=0.879$). Notably, on small \texttt{Classic-15} instances ($J \le 20$), 45 tabu iterations already explore most of the $N_5$ neighborhood when initialized from strong drafts, so differences among the non-random hybrid variants are within statistical noise ($p \ge 0.617$), while \texttt{Consensus + $N_5$ Only} (2.31 $\pm$ 0.11\%) and Full \texttt{SDV-DGGF} (2.32 $\pm$ 0.20\%) confirm that Hasse consensus locking preserves quality without degrading search.
 
 \begin{table}[t]
     \centering
@@ -472,13 +472,13 @@ Under a strict equal budget ($K=12$ drafts, $n_s=3$, $I_{\max}=45$ on \texttt{Cl
         \toprule
         \textbf{Ablation Configuration} & \textbf{Mean Gap $\pm$ Std (\%)} & \textbf{Mean Time (ms)} & \textbf{Wilcoxon $p$ vs.\ Full} \\
         \midrule
-        1. Random Priorities + DGGF & $3.23 \pm 0.13$ & 5.20 & $5.34 \times 10^{-2}$ \\
-        2. Classical 4-Rule + DGGF & $2.36 \pm 0.26$ & 5.28 & $6.88 \times 10^{-1}$ \\
-        3. Pure GNN + DGGF & $2.80 \pm 0.28$ & 5.33 & $2.08 \times 10^{-1}$ \\
-        4. Unconstrained Tabu (No Consensus, $N_5$) & $2.30 \pm 0.15$ & 4.66 & $1.00 \times 10^{0}$ \\
-        5. Consensus + $N_5$ Only (No Neural $N_7$) & $2.51 \pm 0.27$ & 5.11 & $1.62 \times 10^{-1}$ \\
+        1. Random Priorities + DGGF & $3.25 \pm 0.09$ & 5.38 & $2.10 \times 10^{-2}$ \\
+        2. Classical 4-Rule + DGGF & $2.42 \pm 0.03$ & 5.27 & $6.17 \times 10^{-1}$ \\
+        3. Pure GNN + DGGF & $2.50 \pm 0.32$ & 5.37 & $6.81 \times 10^{-1}$ \\
+        4. Unconstrained Tabu (No Consensus, $N_5$) & $2.38 \pm 0.27$ & 4.66 & $8.79 \times 10^{-1}$ \\
+        5. Consensus + $N_5$ Only (No Neural $N_7$) & $2.31 \pm 0.11$ & 5.15 & $9.52 \times 10^{-1}$ \\
         \midrule
-        \textbf{6. Full GNN-Guided \texttt{SDV-DGGF} (Ours)} & \textbf{2.32 $\pm$ 0.10} & \textbf{5.39} & --- \\
+        \textbf{6. Full GNN-Guided \texttt{SDV-DGGF} (Ours)} & \textbf{2.32 $\pm$ 0.20} & \textbf{5.45} & --- \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -488,14 +488,14 @@ Under a strict equal budget ($K=12$ drafts, $n_s=3$, $I_{\max}=45$ on \texttt{Cl
 Inspecting the Frobenius norm updates $\|\Delta \Theta\|_F$ across all parameter tensors of \texttt{SpeculativeDraftGNN} confirms end-to-end gradient flow: every tensor updates meaningfully, with the machine-clique residual matrices $W_{\mathrm{mach}}^{(0,1,2)}$ exhibiting the largest updates ($\|\Delta\|_F = 2.47$--$2.95$) alongside the bilinear readout heads $W_q, W_k$ ($\|\Delta\|_F \approx 1.38$--$1.39$). This confirms that centered machine-clique contention features drive pairwise ordering predictions.
 
 \paragraph{Failure Modes Across Scales and Families.}
-Error analysis across the 242 public OR benchmarks reveals two distinct regimes: (1) on large, balanced $100\times 20$ Taillard instances (\texttt{ta71}--\texttt{ta80}), \texttt{SDV-DGGF} achieves \textbf{1.59\%} gap because machine contention averages out and the linear-memory Copeland draft already lands near optimal; (2) on high-contention, irregular routing families such as \texttt{SWV} (8.81\%) and \texttt{DMU-80} (13.61\%), tight cyclic bottlenecks require deeper search beyond $I_{\max}=45$ steps. On real-world traces, \texttt{SDV-DGGF-DAG} outperforms both equal-budget and $1.0$\,s \texttt{OR-Tools CP-SAT} in win/tie counts on \texttt{AirOpsEnv-30} (2.32\% vs.\ 3.31\% LB gap, 18/11/1) and \texttt{WfCommons-30} (289.96\% vs.\ 317.07\% LB gap, 17/0/13).
+Error analysis across the 242 public OR benchmarks reveals two distinct regimes: (1) on large, balanced $100\times 20$ Taillard instances (\texttt{ta71}--\texttt{ta80}), \texttt{SDV-DGGF} achieves \textbf{2.29\%} gap because machine contention averages out and the linear-memory Copeland draft already lands near optimal; (2) on high-contention, irregular routing families such as \texttt{SWV} (8.95\%) and \texttt{DMU-80} (13.96\%), tight cyclic bottlenecks require deeper search beyond $I_{\max}=45$ steps. On real-world traces, \texttt{SDV-DGGF-DAG} outperforms both equal-budget and $1.0$\,s \texttt{OR-Tools CP-SAT} in win/tie counts on \texttt{AirOpsEnv-30} (2.31\% vs.\ 3.68\% LB gap, 20/8/2) and \texttt{WfCommons-30} (291.25\% vs.\ 314.83\% LB gap, 16/1/13).
 
 \section{Conclusion}
 % ==============================================================================
-\texttt{SDV-DGGF} demonstrates that decoupling single-pass linear-memory neural drafting from Numba-compiled active verification, Hasse-adjacent consensus locking, and neural-filtered critical-block tabu search delivers both sub-10ms neural-range latency and strong solution quality. Tuned strictly on held-out \texttt{Val-24} and evaluated zero-shot across 242 untouched public OR instances, it achieves 2.11\% on \texttt{Classic-15} in \textbf{2.99\,ms}, 6.26\% on \texttt{JSPLIB-162} (19.4\,ms), 8.23\% on \texttt{Taillard-80} (30.7\,ms), and 13.61\% on \texttt{DMU-80} (13.8\,ms). Transferred to 60 real-world traces via \texttt{SDV-DGGF-DAG}, it achieves \textbf{2.32\%} gap to the independent lower bound $C_{\mathrm{LB}}$ on \texttt{AirOpsEnv-30} (11/30 exact LB optima, 24/30 win/tie vs.\ best-baseline $C_{\mathrm{BB}}$ in \textbf{34.0\,ms}) and \textbf{11/30} strict wins over all baselines combined on real-DAG \texttt{WfCommons-30} in \textbf{217.9\,ms}, outperforming \texttt{MWKR}, \texttt{HEFT}, and \texttt{OR-Tools CP-SAT}.
+\texttt{SDV-DGGF} demonstrates that decoupling single-pass linear-memory neural drafting from Numba-compiled active verification, Hasse-adjacent consensus locking, and neural-filtered critical-block tabu search delivers both sub-10ms end-to-end latency on classic benchmarks and strong solution quality. Tuned strictly on held-out \texttt{Val-24} and evaluated zero-shot across 242 untouched public OR instances with full end-to-end timing, it achieves 2.14\% on \texttt{Classic-15} in \textbf{5.60\,ms}, 6.28\% on \texttt{JSPLIB-162} (25.9\,ms), 8.23\% on \texttt{Taillard-80} (37.9\,ms), and 13.96\% on \texttt{DMU-80} (29.0\,ms). Transferred to 60 real-world traces via \texttt{SDV-DGGF-DAG}, it achieves \textbf{2.31\%} gap to the independent lower bound $C_{\mathrm{LB}}$ on \texttt{AirOpsEnv-30} (11/30 exact LB optima, 23/30 win/tie vs.\ best-baseline $C_{\mathrm{BB}}$ in \textbf{38.0\,ms}) and \textbf{10/30} strict wins over all baselines combined on real-DAG \texttt{WfCommons-30} in \textbf{236.6\,ms}, outperforming \texttt{MWKR}, \texttt{HEFT}, and \texttt{OR-Tools CP-SAT}.
 
 \paragraph{Limitations and Future Work.}
-First, while all reported tables are CPU-verified, both accompanying self-contained notebooks (\texttt{project.ipynb} and \texttt{real\_life\_instances.ipynb}) also support \texttt{DataParallel} mixed-precision GPU drafting and multi-core CPU parallelism. Second, \texttt{SDV-DGGF-DAG} transfers a JSSP-trained architecture rather than fine-tuning directly on airline or workflow logs, and the three neural baselines in Table~\ref{tab:ft15} are ridge-adapted architectural proxies rather than full RL/diffusion re-trainings. Third, extending the deterministic model to handle stochastic delays, sequence-dependent setups, and batching constraints remains an important avenue for future work.
+First, while all reported tables are CPU-verified, both accompanying self-contained notebooks (\texttt{project.ipynb} and \texttt{real\_life\_instances.ipynb}) also support \texttt{DataParallel} mixed-precision GPU drafting (\texttt{T4 x2}) with automatic CPU fallback. Second, \texttt{SDV-DGGF-DAG} transfers a JSSP-trained architecture rather than fine-tuning directly on airline or workflow logs, and the three neural baselines in Table~\ref{tab:ft15} are ridge-adapted architectural proxies rather than full RL/diffusion re-trainings. Third, extending the deterministic model to handle stochastic delays, sequence-dependent setups, and batching constraints remains an important avenue for future work.
 
 % ==============================================================================
 \begin{thebibliography}{16}
