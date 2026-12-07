@@ -48,7 +48,7 @@ Recent deep learning schedulers aim to bridge this speed--quality gap, yet intro
 \begin{enumerate}
     \item \textbf{Linear-Memory Single-Pass Neural Drafting:} \texttt{SpeculativeDraftGNN} encodes 11 scale-invariant topological features via centered machine-clique residuals ($\bar{h}_{\mu(u)} - h_u$) and skew-symmetric bilinear factors $(q_u, k_u)$, yielding exact Copeland scores in node-level linear memory without materializing pairwise edge tensors.
     \item \textbf{100\% Feasible Active Verification \& Consensus Locking:} A machine-indexed Giffler--Thompson verifier with bidirectional double justification~\citep{valls2005} guarantees 100\% valid semi-active DAGs across diverse lookahead windows, and locks unanimous high-confidence Hasse-adjacent machine transitions.
-    \item \textbf{Neural-Filtered Critical-Block Tabu Search \& Fast DAG Extensions:} Under a tight budget ($n_{\mathrm{starts}}=3, I_{\max}=45$), Stage 3 explores $N_5$ boundary swaps~\citep{nowicki1996} plus the top-3 neural-ranked $N_7$ relocations~\citep{balas1998} without per-step GNN calls or best-known-solution (BKS) access. For general Resource-Constrained DAGs (\texttt{SDV-DGGF-DAG}), we introduce a single-pass $O(k \log k)$ sweep-line slot verifier, incremental readiness propagation, load-balanced SGS drafts, and 2-opt bottleneck resource exchange, cutting real-world runtime by $6.3\times$--$23.8\times$ while improving solution quality.
+    \item \textbf{Neural-Filtered Critical-Block Tabu Search \& Fast DAG Extensions:} Under a tight budget ($n_{\mathrm{starts}}=3, I_{\max}=45$), Stage 3 explores $N_5$ boundary swaps~\citep{nowicki1996} plus the top-3 neural-ranked $N_7$ relocations~\citep{balas1998} without per-step GNN calls or best-known-solution (BKS) access. For general Resource-Constrained DAGs (\texttt{SDV-DGGF-DAG}), we introduce a single-pass $O(k \log k)$ sweep-line slot verifier, incremental readiness propagation, load-balanced SGS drafts, and 2-opt bottleneck resource exchange, cutting real-world runtime by $5.8\times$--$21.6\times$ while improving solution quality.
     \item \textbf{Leakage-Free Validation \& Non-Circular Evaluation:} We tune all GNN hyperparameters strictly on held-out \texttt{Val-24}, evaluate zero-shot across 242 untouched public OR benchmarks (\texttt{JSPLIB-162}, \texttt{DMU-80}) and 60 real-world operational traces (\texttt{AirOpsEnv-30}, \texttt{WfCommons-30}) using independent lower bounds ($C_{\mathrm{LB}}$) and non-circular best-baseline references ($C_{\mathrm{BB}}$), and verify 100\% schedule feasibility.
 \end{enumerate}
 
@@ -115,7 +115,7 @@ Because real-world operational traces do not come with pre-packaged JSSP matrice
 \end{itemize}
 
 \paragraph{Qualitative Examples.}
-Concrete instances illustrate both the problem structure and reference answers: (a) \texttt{ft10} ($10\times 10$, $\text{BKS}=930$) is a classic tight job-shop bottleneck where greedy \texttt{MWKR} incurs a 26.67\% gap; (b) \texttt{b6-jfk-20240803-0700} represents a summer JFK disruption with 109 flights across 38 aircraft/gate pools and turnaround edges where \texttt{SDV-DGGF-DAG} achieves $2,204.0$\,min (vs.\ $2,242.0$\,min for \texttt{MWKR} and $2,311.0$\,min for equal-budget \texttt{OR-Tools}); and (c) \texttt{wf\_05\_1000genome} schedules 164 genomics tasks (212 real DAG edges) across 7 heterogeneous compute pools, where \texttt{SDV-DGGF-DAG} achieves $2,274.6$\,s (vs.\ $2,493.5$\,s for \texttt{MWKR} and $4,430.1$\,s for equal-budget \texttt{OR-Tools}).
+Concrete instances illustrate both the problem structure and reference answers: (a) \texttt{ft10} ($10\times 10$, $\text{BKS}=930$) is a classic tight job-shop bottleneck where greedy \texttt{MWKR} incurs a 26.67\% gap; (b) \texttt{b6-jfk-20240803-0700} represents a summer JFK disruption with 109 flights across 38 aircraft/gate pools and turnaround edges where \texttt{SDV-DGGF-DAG} achieves $2,204.0$\,min (vs.\ $2,242.0$\,min for \texttt{MWKR} and Timeout for equal-budget \texttt{OR-Tools}); and (c) \texttt{wf\_05\_1000genome} schedules 164 genomics tasks (212 real DAG edges) across 7 heterogeneous compute pools, where \texttt{SDV-DGGF-DAG} achieves $2,274.6$\,s (vs.\ $2,493.5$\,s for \texttt{MWKR} and $4,364.8$\,s for equal-budget \texttt{OR-Tools}).
 
 \begin{table}[t]
     \centering
@@ -194,7 +194,7 @@ By linearity of the inner product, the exact Copeland mean preference score $\ha
 \begin{equation}
 \hat{s}_u = (s_u - \bar{s}_m) - \frac{q_u^\top \bar{k}_m - \bar{q}_m^\top k_u}{\sqrt{d_p}} \quad \text{(with sign convention } \bar{s}_m = \tfrac{1}{|O_m|}\!\sum_{v\in O_m} s_v\text{)},
 \end{equation}
-which computes all $N$ Copeland scores via node-level centroid arithmetic (verified to $\mathrm{MAE} = 3.5 \times 10^{-8}$ in fp32) without pairwise edge tensors, while enabling constant-dimension on-the-fly margin queries during search.
+which computes all $N$ Copeland scores via node-level centroid arithmetic (verified to $\mathrm{MAE} = 3.8\text{--}5.8 \times 10^{-8}$ in fp32) without pairwise edge tensors, while enabling constant-dimension on-the-fly margin queries during search.
 
 \paragraph{Training Protocol.}
 We generate teacher machine orderings on the 192 $10\times 10$ training instances via $N_5/N_7$-refined schedules and train all 20 parameter tensors end-to-end with Adam ($\eta = 0.0025$, 20--25 epochs) using distance-weighted pairwise logistic loss $\mathcal{L} = \sum_{(u \prec v)} w_{uv}\log(1 + \exp(-\ell_{uv}))$ with $w_{uv} = 1 + 0.5 / \mathrm{rank\_dist}(u,v)$.
@@ -284,7 +284,7 @@ Table~\ref{tab:runtime_ablation} and Figure~\ref{fig:summary}B report the live r
 \end{table}
 
 \paragraph{Public Operations Research Benchmarks (242 Instances).}
-On untouched \texttt{Classic-15} (Table~\ref{tab:ft15}), with full end-to-end timing (including Stage 1 GNN drafting), \texttt{SDV-DGGF} achieves \textbf{2.14\%} mean optimality gap in \textbf{5.60\,ms}, comparable to the \textbf{1.45--4.54\,ms} runtime range of ridge-adapted DL architectural proxies while outperforming \texttt{SPT} (17.50\%), \texttt{MWKR} (22.55\%), \texttt{L2D-Style GIN (Ridge)} (21.47\% in 4.54\,ms), \texttt{ScheduleNet-Style GNN (Ridge)} (14.54\% in 1.45\,ms), \texttt{Diffusion-Style T16 (Ridge)} (10.29\% in 2.04\,ms), \texttt{Classical N5 Tabu} (4.09\% in 1.13\,ms, $p=6.69\times 10^{-3}$), and equal-budget \texttt{OR-Tools CP-SAT} (which only finds a feasible solution on 1/15 instances under an $\approx 8.2$\,ms budget, whereas given a $1.0$\,s budget \texttt{OR-Tools} reaches 0.50\% across 15/15). Across all 242 public OR benchmarks (Table~\ref{tab:real242} and Figure~\ref{fig:summary}A), \texttt{SDV-DGGF} achieves \textbf{6.28\%} across \texttt{JSPLIB-162} (24/162 exact optima in 25.9\,ms, $p=5.29\times 10^{-28}$ vs.\ \texttt{MWKR}), \textbf{8.23\%} on \texttt{Taillard-80} (\textbf{2.29\%} on $100\times 20$ in 37.9\,ms mean across 80 instances), and \textbf{13.96\%} on \texttt{DMU-80} in 29.0\,ms (80/0/0 vs.\ \texttt{MWKR} at 37.25\%, $p=8.00\times 10^{-15}$, and vs.\ \texttt{Classical N5 Tabu} at 14.40\%, $p=1.15\times 10^{-2}$). Note that the three neural baselines in Table~\ref{tab:ft15} are same-budget ridge-fitted architectural proxies rather than full PPO/diffusion re-trainings.
+On untouched \texttt{Classic-15} (Table~\ref{tab:ft15}), with full end-to-end timing (including Stage 1 GNN drafting), \texttt{SDV-DGGF} achieves \textbf{2.14\%} mean optimality gap in \textbf{5.60\,ms}, comparable to the \textbf{1.45--4.54\,ms} runtime range of ridge-adapted DL architectural proxies while outperforming \texttt{SPT} (17.50\%), \texttt{MWKR} (22.55\%), \texttt{L2D-Style GIN (Ridge)} (21.47\% in 4.54\,ms), \texttt{ScheduleNet-Style GNN (Ridge)} (14.54\% in 1.45\,ms), \texttt{Diffusion-Style T16 (Ridge)} (10.29\% in 2.04\,ms), \texttt{Classical N5 Tabu} (4.09\% in 1.13\,ms, $p=6.69\times 10^{-3}$), and equal-budget \texttt{OR-Tools CP-SAT} (which only finds a feasible solution on 1/15 instances under an $\approx 8.2$\,ms budget, whereas given a $1.0$\,s budget \texttt{OR-Tools} reaches 0.50\% across 15/15). Across all 242 public OR benchmarks (Table~\ref{tab:real242} and Figure~\ref{fig:summary}A), \texttt{SDV-DGGF} achieves \textbf{6.28\%} across \texttt{JSPLIB-162} (24/162 exact optima in 25.9\,ms, $p=5.29\times 10^{-28}$ vs.\ \texttt{MWKR}), \textbf{8.23\%} on \texttt{Taillard-80} (\textbf{2.29\%} on $100\times 20$ in 37.9\,ms mean across 80 instances), and \textbf{13.96\%} on \texttt{DMU-80} in 29.0\,ms (80/0/0 vs.\ \texttt{MWKR} at 37.25\%, $p=8.00\times 10^{-15}$, and vs.\ \texttt{Classical N5 Tabu} at 14.40\%, $p=1.18\times 10^{-2}$). Note that the three neural baselines in Table~\ref{tab:ft15} are same-budget ridge-fitted architectural proxies rather than full PPO/diffusion re-trainings.
 
 \begin{table}[t]
     \centering
@@ -317,6 +317,7 @@ On untouched \texttt{Classic-15} (Table~\ref{tab:ft15}), with full end-to-end ti
     \label{tab:real242}
     \scriptsize
     \setlength{\tabcolsep}{4pt}
+    \resizebox{\textwidth}{!}{%
     \begin{tabular}{lccccccc}
         \toprule
         \textbf{Public Benchmark Family} & \textbf{Count} & \textbf{SPT (\%)} & \textbf{MWKR (\%)} & \textbf{GNN Draft (\%)} & \textbf{SDV-DGGF (\%)} & \textbf{Exact Optima} & \textbf{Time (ms)} \\
@@ -329,7 +330,8 @@ On untouched \texttt{Classic-15} (Table~\ref{tab:ft15}), with full end-to-end ti
         \textbf{JSPLIB-162 Total} & \textbf{162} & \textbf{25.01} & \textbf{25.78} & \textbf{17.86} & \textbf{6.28} & \textbf{24} & \textbf{25.9} \\
         \textbf{DMU-80 Total} & \textbf{80} & \textbf{29.74} & \textbf{37.25} & \textbf{30.13} & \textbf{13.96} & \textbf{2} & \textbf{29.0} \\
         \bottomrule
-    \end{tabular}
+    \end{tabular}%
+    }
 \end{table}
 
 \begin{figure}[t]
@@ -485,7 +487,7 @@ Under a strict equal budget ($K=12$ drafts, $n_s=3$, $I_{\max}=45$ on \texttt{Cl
 
 \subsection{Error Analysis and Model Interpretability}
 \paragraph{Layer-by-Layer Parameter Audit.}
-Inspecting the Frobenius norm updates $\|\Delta \Theta\|_F$ across all parameter tensors of \texttt{SpeculativeDraftGNN} confirms end-to-end gradient flow: every tensor updates meaningfully, with the machine-clique residual matrices $W_{\mathrm{mach}}^{(0,1,2)}$ exhibiting the largest updates ($\|\Delta\|_F = 2.47$--$2.95$) alongside the bilinear readout heads $W_q, W_k$ ($\|\Delta\|_F \approx 1.38$--$1.39$). This confirms that centered machine-clique contention features drive pairwise ordering predictions.
+Inspecting the Frobenius norm updates $\|\Delta \Theta\|_F$ across all parameter tensors of \texttt{SpeculativeDraftGNN} confirms end-to-end gradient flow: every tensor updates meaningfully, with the machine-clique residual matrices $W_{\mathrm{mach}}^{(0,1,2)}$ exhibiting the largest updates ($\|\Delta\|_F = 2.44$--$2.90$) alongside the bilinear readout heads $W_q, W_k$ ($\|\Delta\|_F \approx 1.41$--$1.43$). This confirms that centered machine-clique contention features drive pairwise ordering predictions.
 
 \paragraph{Failure Modes Across Scales and Families.}
 Error analysis across the 242 public OR benchmarks reveals two distinct regimes: (1) on large, balanced $100\times 20$ Taillard instances (\texttt{ta71}--\texttt{ta80}), \texttt{SDV-DGGF} achieves \textbf{2.29\%} gap because machine contention averages out and the linear-memory Copeland draft already lands near optimal; (2) on high-contention, irregular routing families such as \texttt{SWV} (8.95\%) and \texttt{DMU-80} (13.96\%), tight cyclic bottlenecks require deeper search beyond $I_{\max}=45$ steps. On real-world traces, \texttt{SDV-DGGF-DAG} outperforms both equal-budget and $1.0$\,s \texttt{OR-Tools CP-SAT} in win/tie counts on \texttt{AirOpsEnv-30} (2.31\% vs.\ 3.68\% LB gap, 20/8/2) and \texttt{WfCommons-30} (291.25\% vs.\ 314.83\% LB gap, 16/1/13).
