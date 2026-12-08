@@ -1,401 +1,160 @@
-# **Project Report Evaluation: SDV-DGGF**
+Updated Project Report Evaluation — SDV-DGGF (Revised Version)
+File reviewed: paper(10).pdf — 13 pages.
+Improved substantially
+I compared this version against the previous report, particularly the mathematical formulation, hardware reporting, real-world experiments and interpretation of the benchmark results.
 
-**Paper:** *SDV-DGGF: Single-Pass Neural Schedule Drafting with Consensus-Guided Graph Fixing for Job-Shop and Real-World DAG Scheduling*
+My revised estimated mark is 84/100, up from 79/100.
+
+This is a meaningful improvement. You have addressed several of the weaknesses I identified previously, rather than simply changing the wording.
+1. What has improved?
+Previous issue	Current version	Assessment
+Equation (3) sign inconsistency	Explicitly defines negative mean pairwise margin	Fixed
+CPU/GPU ambiguity	Explicitly documents GPU Stage 1 and CPU Stages 2–3	Fixed
+WfCommons 291.33% gap	Explains why the critical-path lower bound is loose	Fixed
+Neural baseline limitations	Explicitly identifies Ridge models as architectural proxies	Fixed
+DAG-specific ablation	Acknowledges that individual optimizations are not separately ablated	Acknowledged
 
-**Course:** ESTR4140 – Foundation of Applied Deep Learning
+A. Mathematical correction — page 6
+Corrected
+This is an important improvement.
 
-I would evaluate this paper relatively strictly against the marking rubric, particularly the **Approach (20%) and Experiments (25%)** sections. A technically ambitious project should receive credit for its actual methodological contributions, but extensive experiments and impressive numerical results do not automatically establish that every claimed contribution is valid.
+Previously, the sign convention in the Copeland centroid identity was inconsistent.
 
-## **1. Preliminary assessment**
+Now, the report explicitly defines:
+\[
+\hat{s}_u=-\frac{1}{|O_m|}\sum_{v\in O_m}\ell_{uv}
+\]
 
-Strong overall report
+and derives the corresponding centroid expression.
 
-The report has several notable strengths:
+This makes the mathematical formulation internally consistent with the stated min-priority decoding convention.
 
-- A clearly defined scheduling problem with connections to classical operations research and deep learning.
-- A substantial proposed neural-hybrid architecture rather than simply applying an existing model.
-- A relatively comprehensive related-work discussion.
-- Multiple benchmark families, including public JSSP benchmarks and real-world-derived DAG workloads.
-- Ablation studies, hyperparameter analysis, runtime comparisons, statistical tests, and error analysis.
-- Explicit discussion of limitations, including the use of Ridge-adapted proxies instead of full retraining of competing neural architectures.
+The report also provides numerical verification:
+- MAE: \(2.3\text{–}2.8\times10^{-8}\)
+- Top-1 priority match: 100% in FP32.
+That is a good addition because it validates the algebraic optimization against direct pairwise computation.
+B. Hardware and runtime reporting — pages 7–8
+Corrected
+The revised report now specifies:
+- Kaggle 2× Tesla T4 GPU.
+- Four-worker CPU host.
+- Classical benchmark: GPU inference on cuda:0, with CPU fallback.
+- Real-world benchmark: batched GPU inference using DataParallel and AMP.
+- Stages 2–3: Numba-compiled CPU execution.
+- Numba warm-up before timing.
+This is much more transparent.
 
-However, I see some issues that deserve careful attention before awarding a high mark.
+It also distinguishes the batched GPU inference measurements from the sequential CPU scheduling stages.
+C. WfCommons interpretation — page 8
+Major improvement
+This was previously one of the weakest parts of the report.
 
-In particular, the real-world DAG results need more scrutiny. The reported WfCommons mean gap to the lower bound is **291.33%**, compared with 2.97% on AirOpsEnv. These are substantially different performance regimes and should not be presented in a way that could imply comparable solution quality.
+The revised explanation is technically much better.
 
-## **2. Detailed marking breakdown**
+It explains that all WfCommons tasks are eligible for cyclic resource pools, causing the capacity-load component of the lower bound to vanish.
 
-My estimated marks, applying the course rubric rather than a NeurIPS acceptance standard.
+Consequently, the lower bound becomes an unconstrained critical-path bound that ignores finite-pool contention.
 
-| Assessment criterion | Weight  | Awarded |
-| -------------------- | ------- | ------- |
-| Introduction         | 15      | **13**  |
-| Related Work         | 15      | **13**  |
-| Data                 | 15      | **12**  |
-| Approach             | 20      | **16**  |
-| Experiments          | 25      | **17**  |
-| Conclusion           | 5       | **4**   |
-| Writing / Formatting | 5       | **4**   |
-| **Total**            | **100** | **79**  |
+This explains why even OR-Tools has a 490.68% gap against that lower bound.
 
-### **A. Introduction — 13/15**
+The report therefore correctly emphasizes the more meaningful comparison:
+- SDV-DGGF-DAG: +0.72% against the best-baseline reference.
+- 11/30 strict wins over all baselines combined.
+- 21/0/9 win/tie/loss against the 1-second OR-Tools reference.
+This is a much more defensible interpretation than simply presenting the 291.33% result without explanation.
+2. Revised marking breakdown
+Here is my updated assessment against the exact course rubric.
+Criterion	Weight	Previous	Revised
+Introduction	15	13	13
+Related Work	15	13	13
+Data	15	12	13
+Approach	20	16	18
+Experiments	25	17	19
+Conclusion	5	4	4
+Writing / Formatting	5	4	4
+Total	100	79	84
 
-Very good
+Why these marks?
+Introduction — 13/15
 
-**Strengths**
+Strong motivation, clearly defined problem, and four explicit contributions. The speculative decoding analogy is interesting, although its novelty should not be overstated.
 
-1. Establishes the importance of resource-constrained scheduling in manufacturing, cloud computing and airline operations.
-2. Clearly identifies the limitations of dispatching rules, exact solvers and existing deep-learning schedulers.
-3. Explains the motivation for combining neural drafting with classical feasibility verification and local search.
-4. Provides four explicit contributions.
+Related Work — 13/15
 
-The introduction is particularly effective at explaining the structural differences between autoregressive RL and parallel pairwise prediction.
+Approximately 19 references, with more than ten discussed in the actual text. Covers classical scheduling, DRL, graph diffusion, local search and DAG scheduling. The comparison with L2S could still be more critical.
 
-**Deductions**
+Data — 13/15
 
-- The speculative decoding analogy is interesting, but the connection could be explained more rigorously. In particular, it should distinguish the analogy from a genuinely equivalent speculative decoding algorithm.
-- Some performance claims in the introduction are quite ambitious and could be supported by a more concise summary of the experimental evidence.
+The revised report is particularly transparent about the construction of AirOpsEnv-30 and WfCommons-30. It distinguishes real source records from modeled scheduling assumptions. The relatively small real-world sample and workflow-size filtering remain limitations.
 
-**Verdict:** Strong introduction with a clear research motivation.
+Approach — 18/20
 
-### **B. Related Work — 13/15**
+One of the strongest sections.
 
-Very good
+The three-stage architecture is described with mathematical detail, implementation parameters and reproducibility information. The corrected Copeland identity is a meaningful improvement.
 
-This section satisfies the requirement of at least ten citations discussed in the text.
+I am withholding two marks mainly because the DAG extension introduces several new optimizations without sufficiently isolating their individual contributions.
 
-It covers four relevant research directions:
+Experiments — 19/25
 
-- Classical disjunctive graph theory and local search.
-- DAG scheduling heuristics.
-- Constructive deep reinforcement learning.
-- Graph diffusion, neural local search and speculative decoding.
-
-The strongest aspect is that the report explains how the proposed approach builds on existing techniques rather than simply listing papers.
-
-For example, it connects:
-
-- Giffler–Thompson to feasibility verification.
-- N5 and N7 neighborhoods to critical-block search.
-- GNN-based methods to learned operation priorities.
-- Speculative decoding to separating neural drafting from verification.
-
-**Deductions**
-
-1. Some comparisons are more descriptive than analytical.
-2. The relationship between the proposed method and L2S could be discussed more critically, especially because both combine learned guidance with local search.
-3. The speculative decoding connection deserves a clearer explanation of what is genuinely new.
-
-**Verdict:** Good literature coverage, sufficient references, and relevant technical connections.
-
-### **C. Data — 12/15**
-
-Very good
-
-This is one of the report's strongest sections.
-
-The paper separates the data into three categories:
-
-| Dataset                     | Purpose                        | Instances |
-| --------------------------- | ------------------------------ | --------- |
-| Synthetic Taillard protocol | Training / validation          | 192 / 24  |
-| JSPLIB                      | Public benchmark               | 162       |
-| DMU                         | Public benchmark               | 80        |
-| AirOpsEnv                   | Airline scheduling             | 30        |
-| WfCommons                   | Scientific workflow scheduling | 30        |
-
-The report also provides:
-
-- Dataset sources.
-- Instance dimensions.
-- Number of operations and resources.
-- Processing-time statistics.
-- Precedence-edge statistics.
-- Data construction assumptions.
-- Independent lower-bound calculations.
-
-The treatment of real-world data is particularly valuable. Rather than presenting simulated resource configurations as original operational records, the paper explicitly distinguishes actual source data from modeling assumptions.&#x20;
-
-paper(9).pdf
-
-
-
-**Deductions**
-
-The main concern is the interpretation of the real-world datasets.
-
-- AirOpsEnv contains actual operational records, but the scheduling formulation introduces modeled resource capacities, fleet substitutions and penalties.
-- WfCommons contains real workflow DAGs and runtimes, but its heterogeneous resource pools are simulated.
-
-Consequently, these experiments demonstrate performance on realistic derived scheduling environments, not direct deployment performance in the original airline or scientific workflow systems.
-
-The report acknowledges this, but could emphasize it more prominently.
-
-Another concern is that the WfCommons selection favors smaller workflows within each family, limiting the generality of the conclusions.
-
-**Verdict:** Excellent documentation, but the distinction between real operational data and constructed scheduling environments deserves greater emphasis.
-
-### **D. Approach — 16/20**
-
-Strong
-
-The proposed architecture is technically ambitious.
-
-**Three-stage SDV-DGGF architecture**
-
-**Stage 1 — SpeculativeDraftGNN**
-
-- Three-layer relational GNN.
-- Eleven scale-invariant features.
-- Node-level machine centroids.
-- Factorized pairwise preferences.
-- Exact Copeland centroid identity.
-
-**Stage 2 — Active Verification**
-
-- Giffler–Thompson decoding.
-- Bidirectional double justification.
-- Hasse-adjacent consensus locking.
-- Feasibility verification.
-
-**Stage 3 — Critical-Block Tabu Search**
-
-- N5 boundary swaps.
-- Top-3 neural-ranked N7 relocations.
-- Tabu memory and aspiration.
-- Critical-path-based refinement.
-
-**Strengths**
-
-1. The mathematical formulation is detailed.
-2. The report explains the node-factorized representation and why it avoids materializing dense pairwise edge tensors.
-3. The training protocol is documented.
-4. The active verification and tabu-search stages are described with concrete parameters.
-5. The extension to general DAG scheduling is substantial.
-6. The implementation includes Numba acceleration and independent feasibility verification.
-
-The exact centroid identity is particularly interesting because it gives a mathematically motivated way to calculate aggregate pairwise preferences without explicitly constructing all pairwise edges.&#x20;
-
-paper(9).pdf
-
-
-
-**Important technical issue**
-
-There is a sign inconsistency in Equation (3), page 6.
-
-The paper defines:
-
-\\[ \ell\_{uv} = \frac{q_u^\top k_v-q_v^\top k_u}{\sqrt{d_p}} +(s_v-s_u). \\]
-
-However, averaging this expression over machine operations gives:
-
-\\[ \frac{1}{|O_m|}\sum_v \ell\_{uv} = \frac{q_u^\top\bar{k}\_m-\bar{q}\_m^\top k_u} {\sqrt{d_p}} +\bar{s}\_m-s_u. \\]
-
-The expression printed in the paper is the negative of this quantity.
-
-The identity can be correct if the intended definition is the **negative mean pairwise margin**, but the text currently calls it the mean preference score without making that sign convention clear.
-
-This is a genuine mathematical presentation issue that should be corrected.
-
-**Verdict:** A strong technical section, with one mathematical inconsistency and some opportunities to improve formal explanations.
-
-### **E. Experiments — 17/25**
-
-Good, but the most important area to improve
-
-This section receives the most attention because it accounts for 25% of the grade.
-
-The paper performs a substantial number of experiments.
-
-| Experiment                          | Assessment            |
-| ----------------------------------- | --------------------- |
-| 242 public OR benchmarks            | Strong                |
-| 60 real-world-derived DAG instances | Strong                |
-| Classical heuristic comparisons     | Strong                |
-| Neural architecture comparisons     | Limited comparability |
-| Hyperparameter sensitivity          | Good                  |
-| Three-seed ablation                 | Good                  |
-| Runtime optimization                | Strong                |
-| Error analysis                      | Good                  |
-
-**What I particularly like**
-
-The paper does not only present final accuracy or optimality gaps.
-
-It investigates:
-
-- Performance across different benchmark families.
-- The effect of GNN depth and hidden dimension.
-- The impact of consensus locking.
-- The contribution of neural guidance.
-- The effect of Numba compilation.
-- Performance on difficult high-contention instances.
-
-The ablation study is also useful because it compares full SDV-DGGF with random priorities, classical priorities and variants without consensus or N7 moves.
-
-The results on Classic-15 show that the complete method obtains approximately 2.41% mean gap across three seeds, compared with 3.19% for random priorities.&#x20;
-
-paper(9).pdf
-
-
-
-**However, there are four important weaknesses.**
-
-**1. Neural baseline comparisons are not fully equivalent.**
-
-The report compares against published L2D, RL-GNN, ScheduleNet and L2S results, while also implementing Ridge-adapted architectural proxies.
-
-This is a reasonable engineering compromise, and the report does disclose it.
-
-However, these proxies are not equivalent to fully trained implementations of the original algorithms.
-
-Therefore, the results support the claim that SDV-DGGF performs competitively against published figures and the implemented proxies, but they do not establish definitive superiority over the original methods under identical experimental conditions.
-
-**2. The WfCommons results need more careful interpretation.**
-
-**Real-world-derived benchmark results**
-
-AirOpsEnv lower-bound gap
-
-# **2.97%**
-
-11/30 exact lower-bound hits
-
-WfCommons lower-bound gap
-
-# **291.33%**
-
-0/30 exact lower-bound hits
-
-Despite the large WfCommons lower-bound gap, the method reports a +0.72% mean gap against the non-circular best-baseline reference.
-
-This is not necessarily a contradiction: a lower bound and a best-found feasible baseline measure different things.
-
-Nevertheless, the paper should explain why the lower bound is particularly loose for WfCommons and avoid presenting the two datasets as equally strong demonstrations of near-optimal scheduling.
-
-**3. Ablation coverage is limited.**
-
-The three-seed ablation is performed on Classic-15.
-
-It would be more convincing to also isolate the contributions of the DAG-specific components, especially:
-
-- Sweep-line verification.
-- Incremental readiness propagation.
-- Load-balanced scheduling drafts.
-- Two-task bottleneck resource exchange.
-
-The DAG extension is a substantial contribution, but its individual components are not subjected to equally comprehensive ablation.
-
-**4. Runtime reproducibility needs clarification.**
-
-I inspected the supplied notebooks as well as the PDF.
-
-There is a potential hardware-reporting ambiguity:
-
-- The PDF states that all experiments were executed on CPU.
-- The real-world notebook's execution log reports two detected Tesla T4 GPUs and batched CUDA Stage-1 drafting.
-
-This does not automatically invalidate the results, because GPU availability does not prove that every reported timing used GPU execution. However, the exact hardware and execution path for the reported end-to-end timings should be explicitly reconciled.
-
-**Verdict:** Excellent experimental breadth, but the baseline comparison, DAG ablation and hardware reporting prevent me from awarding a near-perfect score.
-
-### **F. Conclusion — 4/5**
-
-The conclusion successfully summarizes the major contributions and experimental results.
-
-It also identifies meaningful limitations:
-
-- Transfer of JSSP-trained weights to DAG scheduling.
-- Simulated resource configurations in WfCommons.
-- Use of architectural proxies rather than full baseline retraining.
-- Difficulty handling highly constrained instances.
-
-These are appropriate limitations to acknowledge.
-
-**Deduction:** The conclusion could be more analytical. It should explain what the experiments teach us about when neural guidance is useful and when classical local search remains sufficient.
-
-### **G. Writing and Formatting — 4/5**
-
-The paper is professionally structured and resembles a conference-style research paper.
-
-**Strengths:**
-
-- Consistent section organization.
-- Mathematical equations and notation.
-- Tables comparing different approaches.
-- Architecture diagram.
-- Experimental figures.
-- Properly organized references.
-- Generally academic writing style.
-
-**Minor weaknesses:**
-
-- Some paragraphs are excessively dense.
-- Several claims are unnecessarily elaborate.
-- A few equations and notation choices need polishing.
-- Some tables contain a lot of information that could be moved to supplementary material.
-
-The paper is 12 pages, which is reasonable for this project given the absence of a length restriction.
-
-## **3. Most important corrections before submission**
-
-I would prioritize these five changes rather than attempting to rewrite the entire paper.
-
-**Priority 1 — Correct Equation (3)**
-
-Important
-
-Clarify whether the Copeland score is the mean margin or its negative. Ensure the mathematical definition and the implementation use the same sign convention.
-
-**Priority 2 — Clarify hardware and timing**
-
-Important
-
-State precisely which operations were performed on CPU and GPU, and ensure the reported timings correspond to the stated execution configuration.
-
-**Priority 3 — Improve WfCommons interpretation**
-
+The report has impressive experimental breadth:
+- 242 public OR benchmarks.
+- 60 real-world-derived scheduling instances.
+- Classical heuristic comparisons.
+- Neural architectural proxy comparisons.
+- Published deep-learning benchmark comparisons.
+- Hyperparameter sensitivity.
+- Three-seed ablation.
+- Runtime optimization.
+- Error analysis and statistical testing.
+However, I would still like stronger experimental comparability with original neural baselines and more extensive DAG-specific ablations.
+
+Conclusion — 4/5
+
+Summarizes findings, identifies when neural drafting is useful, and acknowledges four important limitations.
+
+Writing / Formatting — 4/5
+
+Professional academic presentation, equations, tables, diagrams and figures. There are still some dense paragraphs and minor presentation issues.
+
+3. Remaining issues I would fix before submission
+There are a few things I noticed in the revised version that I would not ignore.
+1. Remove the preprint declaration
 Recommended
 
-Explain the 291.33% lower-bound gap and distinguish it from the 0.72% gap against the best-baseline reference.
+Page 1 says:
 
-**Priority 4 — Clarify neural baseline limitations**
+Preprint. Under review.
 
+This is a university course project report, not necessarily a manuscript under academic review. I would remove this line.
+
+2. Clarify the AirOpsEnv comparison
 Recommended
 
-Make it unmistakable that Ridge-adapted models are architectural proxies, not complete reproductions of L2D, ScheduleNet or DIFUSCO.
+Table 3 reports a +0.69% gap against CBB, while the abstract reports 15/30 win/tie comparisons. These are different metrics, but explicitly identifying the gap as a mean relative gap would prevent confusion.
 
-**Priority 5 — Strengthen DAG ablation**
+3. Be careful with the neural superiority claims
+Recommended
 
-Optional improvement
+The comparison with published L2D, RL-GNN, ScheduleNet and L2S results is useful, but these results were not obtained under identical hardware and evaluation protocols. You have added an appropriate disclaimer, which should be retained.
 
-If time permits, provide an ablation isolating the two-opt exchange and other DAG-specific optimizations.
+4. Improve the DAG ablation if possible
+Optional
 
-## **4. Final assessment**
+Separately measure the contribution of sweep-line verification, incremental readiness propagation and 2-opt exchange. This would strengthen the claim that the DAG-specific improvements are responsible for the reported performance.
 
-Estimated project report score
+4. My final judgment
+Revised estimated mark84/100
+Very good project report
 
-# **79 / 100**
 
-Good to very good
+79 → 84
+Five percentage-point improvement
 
-## **79/100**
+The revised report is considerably more defensible scientifically. Its mathematical derivation is cleaner, its experimental environment is more transparent, and its interpretation of difficult benchmark results is more honest.
 
-**My overall judgment**
+Most importantly, it acknowledges limitations rather than attempting to hide them.
 
-This is a technically ambitious and substantially developed project report. It goes beyond a typical applied deep-learning project by proposing a hybrid scheduling architecture, deriving a mathematical identity, implementing multiple scheduling algorithms and conducting extensive benchmark experiments.
+One important qualification: This is my assessment of the report itself, not an independent re-execution and verification of every result in the submitted notebooks. The code's correctness and whether the reported numbers are reproducible could affect the final grade.
 
-Its strongest aspects are the technical implementation, breadth of experiments and detailed dataset documentation.
-
-Its weaknesses are primarily experimental comparability, the DAG-specific evaluation and a few technical inconsistencies.
-
-### **Could it receive 85+?**
-
-Yes, but I would not award 85+ without addressing the weaknesses above.
-
-The most important distinction is that **the paper demonstrates a substantial engineering and research contribution, but not every experimental claim has equally strong evidence.**
-
-I would not penalize it simply because it does not beat every existing method. A project should be assessed based on the correctness of its methodology, quality of implementation, experimental rigor and contribution—not just its final benchmark ranking.
-
-**My recommendation:** Fix the mathematical sign convention, resolve the hardware-reporting ambiguity and improve the interpretation of WfCommons. Those changes would make the report considerably more defensible without requiring a major rewrite.
+My recommendation is to make the small corrections above and submit. I would not undertake a major rewrite at this stage. The report already demonstrates considerably more technical depth and experimental work than a typical applied deep-learning course project.
