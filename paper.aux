@@ -24,7 +24,6 @@
 \citation{valls2005}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{2}{section.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{2}{section.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Classical Disjunctive Graph Theory and Local Search.}{2}{section*.2}\protected@file@percent }
 \citation{topcuoglu2002heft}
 \citation{zhang2020}
 \citation{park2021rlgnn}
@@ -36,15 +35,16 @@
 \@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Taxonomy and structural comparison of scheduling paradigms against \texttt  {SDV-DGGF}.}}{3}{table.caption.6}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
 \newlabel{tab:method_comparison}{{1}{3}{Taxonomy and structural comparison of scheduling paradigms against \texttt {SDV-DGGF}}{table.caption.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{Classical Disjunctive Graph Theory and Local Search.}{3}{section*.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{DAG Scheduling Heuristics.}{3}{section*.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Constructive Deep Reinforcement Learning.}{3}{section*.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Pairwise Edge Diffusion, Neural Local Search, and Speculative Decoding.}{3}{section*.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {3}Data}{3}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Training and Validation Split (Synthetic Taillard Protocol).}{3}{section*.7}\protected@file@percent }
 \citation{taillard1993}
 \citation{demirkol1998}
 \citation{airopsenv2025}
 \citation{wfcommons2022}
+\@writefile{toc}{\contentsline {paragraph}{Training and Validation Split (Synthetic Taillard Protocol).}{4}{section*.7}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Public Operations Research Benchmarks (242 Instances).}{4}{section*.8}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Real-World Operational Traces: Benchmark Construction \& Modeling Assumptions (60 Instances).}{4}{section*.9}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Summary statistics and reference answers of all training, validation, public OR, and real-world datasets.}}{5}{table.caption.11}\protected@file@percent }
@@ -54,29 +54,28 @@
 \@writefile{toc}{\contentsline {paragraph}{Qualitative Examples.}{5}{section*.10}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {4}Approach}{5}{section.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Problem Formulation}{5}{subsection.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Stage 1: \texttt  {SpeculativeDraftGNN} and Exact Copeland Centroid Identity}{5}{subsection.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{11-D Scale-Invariant Topological Features.}{5}{section*.13}\protected@file@percent }
 \citation{valls2005}
-\citation{nowicki1996}
-\citation{balas1998}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Stage 1: \texttt  {SpeculativeDraftGNN} and Exact Copeland Centroid Identity}{6}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{11-D Scale-Invariant Topological Features.}{6}{section*.13}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Node-Level Relational Message Passing.}{6}{section*.14}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Factorized Pairwise Margins \& Exact Copeland Centroid Identity.}{6}{section*.15}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Training Protocol.}{6}{section*.16}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Stage 2: Active Feasibility Verification and Hasse Consensus Locking}{6}{subsection.4.3}\protected@file@percent }
+\citation{nowicki1996}
+\citation{balas1998}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Stage 3: Neural-Filtered Critical-Block Tabu Search}{7}{subsection.4.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Generalization to \texttt  {SDV-DGGF-DAG} and Real-World Runtime/Quality Optimizations}{7}{subsection.4.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {5}Experiments}{7}{section.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Main Benchmark Comparisons}{7}{subsection.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Real-World Operational Traces (60 Instances).}{7}{section*.17}\protected@file@percent }
-\citation{zhang2020,park2021rlgnn,park2021schedulenet,corsini2024}
-\citation{corsini2024}
 \@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Summary across 60 real-world scheduling traces (\texttt  {AirOpsEnv-30} and \texttt  {WfCommons-30}) from \texttt  {code/real\_life\_benchmark.ipynb} using independent $C_{\mathrm  {LB}}$, non-circular Best-Baseline $C_{\mathrm  {BB}}$, and both strict equal-budget and $1.0$\,s \texttt  {OR-Tools CP-SAT}.}}{8}{table.caption.18}\protected@file@percent }
 \newlabel{tab:real_life_summary}{{3}{8}{Summary across 60 real-world scheduling traces (\texttt {AirOpsEnv-30} and \texttt {WfCommons-30}) from \texttt {code/real\_life\_benchmark.ipynb} using independent $C_{\mathrm {LB}}$, non-circular Best-Baseline $C_{\mathrm {BB}}$, and both strict equal-budget and $1.0$\,s \texttt {OR-Tools CP-SAT}}{table.caption.18}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Real-life case studies verified live in \texttt  {code/real\_life\_benchmark.ipynb} with strict equal-budget multi-worker \texttt  {OR-Tools CP-SAT}.}}{8}{table.caption.19}\protected@file@percent }
 \newlabel{tab:best_real_instances}{{4}{8}{Real-life case studies verified live in \texttt {code/real\_life\_benchmark.ipynb} with strict equal-budget multi-worker \texttt {OR-Tools CP-SAT}}{table.caption.19}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Main Benchmark Comparisons}{8}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Real-World Operational Traces (60 Instances).}{8}{section*.17}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Reproducible Runtime Optimization Analysis.}{8}{section*.20}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Public Operations Research Benchmarks (242 Instances).}{8}{section*.22}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Deep Learning Method Comparison: Published Research Paper Figures vs.\ Live Notebook Proxies.}{8}{section*.24}\protected@file@percent }
+\citation{zhang2020,park2021rlgnn,park2021schedulenet,corsini2024}
+\citation{corsini2024}
 \citation{park2021schedulenet,corsini2024}
 \citation{park2021schedulenet,corsini2024}
 \citation{zhang2020}
@@ -89,19 +88,24 @@
 \citation{corsini2024}
 \@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Reproducible before vs.\ after runtime optimization on the 5-instance real-world subset (plus 30-instance mean) from \texttt  {code/real\_life\_benchmark.ipynb}.}}{9}{table.caption.21}\protected@file@percent }
 \newlabel{tab:runtime_ablation}{{5}{9}{Reproducible before vs.\ after runtime optimization on the 5-instance real-world subset (plus 30-instance mean) from \texttt {code/real\_life\_benchmark.ipynb}}{table.caption.21}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces CPU comparison on untouched \texttt  {Classic-15} (\texttt  {ft06/10/20, la01--05/16--20, abz5--6}) from \texttt  {code/classical\_benchmark.ipynb}. \texttt  {SDV-DGGF} runs in 4.93\,ms end-to-end.}}{9}{table.caption.23}\protected@file@percent }
-\newlabel{tab:ft15}{{6}{9}{CPU comparison on untouched \texttt {Classic-15} (\texttt {ft06/10/20, la01--05/16--20, abz5--6}) from \texttt {code/classical\_benchmark.ipynb}. \texttt {SDV-DGGF} runs in 4.93\,ms end-to-end}{table.caption.23}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces End-to-end comparison on untouched \texttt  {Classic-15} (\texttt  {ft06/10/20, la01--05/16--20, abz5--6}) from \texttt  {code/classical\_benchmark.ipynb} (Stage 1 GNN on GPU with CPU fallback; Stages 2--3 and baselines on CPU). \texttt  {SDV-DGGF} runs in 4.93\,ms end-to-end.}}{9}{table.caption.23}\protected@file@percent }
+\newlabel{tab:ft15}{{6}{9}{End-to-end comparison on untouched \texttt {Classic-15} (\texttt {ft06/10/20, la01--05/16--20, abz5--6}) from \texttt {code/classical\_benchmark.ipynb} (Stage 1 GNN on GPU with CPU fallback; Stages 2--3 and baselines on CPU). \texttt {SDV-DGGF} runs in 4.93\,ms end-to-end}{table.caption.23}{}}
+\@writefile{toc}{\contentsline {paragraph}{Deep Learning Method Comparison: Published Research Paper Figures vs.\ Live Notebook Proxies.}{9}{section*.24}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Leakage-Free GNN Hyperparameter Tuning (\texttt  {Val-24})}{9}{subsection.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Multi-Seed Component Ablation}{9}{subsection.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Error Analysis and Model Interpretability}{9}{subsection.5.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Layer-by-Layer Parameter Audit.}{9}{section*.31}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Comparison with Deep Learning JSSP methods using \emph  {published figures from their original research papers}~\citep  {park2021schedulenet,corsini2024} alongside \emph  {live same-hardware Ridge proxies} from \texttt  {code/classical\_benchmark.ipynb}.}}{10}{table.caption.25}\protected@file@percent }
-\newlabel{tab:dl_published}{{7}{10}{Comparison with Deep Learning JSSP methods using \emph {published figures from their original research papers}~\citep {park2021schedulenet,corsini2024} alongside \emph {live same-hardware Ridge proxies} from \texttt {code/classical\_benchmark.ipynb}}{table.caption.25}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Live CPU evaluation across all 242 public OR benchmarks (\texttt  {JSPLIB-162} and \texttt  {DMU-80}) from \texttt  {code/classical\_benchmark.ipynb} with end-to-end timing.}}{10}{table.caption.26}\protected@file@percent }
-\newlabel{tab:real242}{{8}{10}{Live CPU evaluation across all 242 public OR benchmarks (\texttt {JSPLIB-162} and \texttt {DMU-80}) from \texttt {code/classical\_benchmark.ipynb} with end-to-end timing}{table.caption.26}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Comparison with Deep Learning JSSP methods using \emph  {published figures from their original research papers}~\citep  {park2021schedulenet,corsini2024} alongside \emph  {live same-host Ridge architectural proxies} from \texttt  {code/classical\_benchmark.ipynb}.}}{10}{table.caption.25}\protected@file@percent }
+\newlabel{tab:dl_published}{{7}{10}{Comparison with Deep Learning JSSP methods using \emph {published figures from their original research papers}~\citep {park2021schedulenet,corsini2024} alongside \emph {live same-host Ridge architectural proxies} from \texttt {code/classical\_benchmark.ipynb}}{table.caption.25}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Live evaluation across all 242 public OR benchmarks (\texttt  {JSPLIB-162} and \texttt  {DMU-80}) from \texttt  {code/classical\_benchmark.ipynb} with end-to-end timing (Stage 1 GNN on GPU with CPU fallback; Stages 2--3 on CPU).}}{10}{table.caption.26}\protected@file@percent }
+\newlabel{tab:real242}{{8}{10}{Live evaluation across all 242 public OR benchmarks (\texttt {JSPLIB-162} and \texttt {DMU-80}) from \texttt {code/classical\_benchmark.ipynb} with end-to-end timing (Stage 1 GNN on GPU with CPU fallback; Stages 2--3 on CPU)}{table.caption.26}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Multi-Seed Component Ablation}{10}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Error Analysis and Model Interpretability}{10}{subsection.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Layer-by-Layer Parameter Audit.}{10}{section*.31}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Failure Modes Across Scales and Families.}{10}{section*.32}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{10}{section.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Limitations and Future Work.}{10}{section*.33}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Vector summary of live notebook results: (A) Mean optimality gaps across 242 public OR benchmarks (\texttt  {Classic-15}, \texttt  {Taillard-80}, \texttt  {JSPLIB-162}, \texttt  {DMU-80}); (B) Reproducible real-world per-instance runtime reduction on the 5-instance subset (\texttt  {AirOpsEnv-30}: $0.923\text  {\,s} \to 0.038\text  {\,s}$, \texttt  {WfCommons-30}: $1.921\text  {\,s} \to 0.130\text  {\,s}$).}}{11}{figure.caption.27}\protected@file@percent }
+\newlabel{fig:summary}{{2}{11}{Vector summary of live notebook results: (A) Mean optimality gaps across 242 public OR benchmarks (\texttt {Classic-15}, \texttt {Taillard-80}, \texttt {JSPLIB-162}, \texttt {DMU-80}); (B) Reproducible real-world per-instance runtime reduction on the 5-instance subset (\texttt {AirOpsEnv-30}: $0.923\text {\,s} \to 0.038\text {\,s}$, \texttt {WfCommons-30}: $1.921\text {\,s} \to 0.130\text {\,s}$)}{figure.caption.27}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Leakage-free GNN hyperparameter sensitivity study on held-out \texttt  {Val-24} from \texttt  {code/classical\_benchmark.ipynb} ($K=12, n_s=3, I_{\max }=45$).}}{11}{table.caption.28}\protected@file@percent }
+\newlabel{tab:gnn_tuning}{{9}{11}{Leakage-free GNN hyperparameter sensitivity study on held-out \texttt {Val-24} from \texttt {code/classical\_benchmark.ipynb} ($K=12, n_s=3, I_{\max }=45$)}{table.caption.28}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{11}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Key Lessons, Limitations, and Future Work.}{11}{section*.33}\protected@file@percent }
 \bibcite{adams1988}{{1}{1988}{{Adams et~al.}}{{}}}
 \bibcite{airopsenv2025}{{2}{2025}{{AirOpsEnv}}{{}}}
 \bibcite{balas1998}{{3}{1998}{{Balas \& Vazacopoulos}}{{}}}
@@ -113,10 +117,10 @@
 \bibcite{nowicki1996}{{9}{1996}{{Nowicki \& Smutnicki}}{{}}}
 \bibcite{park2021rlgnn}{{10}{2021a}{{Park et~al.}}{{}}}
 \bibcite{park2021schedulenet}{{11}{2021b}{{Park et~al.}}{{}}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Vector summary of live notebook results: (A) Mean optimality gaps across 242 public OR benchmarks (\texttt  {Classic-15}, \texttt  {Taillard-80}, \texttt  {JSPLIB-162}, \texttt  {DMU-80}); (B) Reproducible real-world per-instance runtime reduction on the 5-instance subset (\texttt  {AirOpsEnv-30}: $0.923\text  {\,s} \to 0.038\text  {\,s}$, \texttt  {WfCommons-30}: $1.921\text  {\,s} \to 0.130\text  {\,s}$).}}{11}{figure.caption.27}\protected@file@percent }
-\newlabel{fig:summary}{{2}{11}{Vector summary of live notebook results: (A) Mean optimality gaps across 242 public OR benchmarks (\texttt {Classic-15}, \texttt {Taillard-80}, \texttt {JSPLIB-162}, \texttt {DMU-80}); (B) Reproducible real-world per-instance runtime reduction on the 5-instance subset (\texttt {AirOpsEnv-30}: $0.923\text {\,s} \to 0.038\text {\,s}$, \texttt {WfCommons-30}: $1.921\text {\,s} \to 0.130\text {\,s}$)}{figure.caption.27}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Leakage-free GNN hyperparameter sensitivity study on held-out \texttt  {Val-24} from \texttt  {code/classical\_benchmark.ipynb} ($K=12, n_s=3, I_{\max }=45$).}}{11}{table.caption.28}\protected@file@percent }
-\newlabel{tab:gnn_tuning}{{9}{11}{Leakage-free GNN hyperparameter sensitivity study on held-out \texttt {Val-24} from \texttt {code/classical\_benchmark.ipynb} ($K=12, n_s=3, I_{\max }=45$)}{table.caption.28}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Leakage-free GNN hyperparameter sensitivity curves (vector \texttt  {pgfplots}) on held-out \texttt  {Val-24} matching \texttt  {code/classical\_benchmark.ipynb} Table 4C across (A) depth $L$ and (B) hidden width $d$.}}{12}{figure.caption.29}\protected@file@percent }
+\newlabel{fig:gnn_tuning}{{3}{12}{Leakage-free GNN hyperparameter sensitivity curves (vector \texttt {pgfplots}) on held-out \texttt {Val-24} matching \texttt {code/classical\_benchmark.ipynb} Table 4C across (A) depth $L$ and (B) hidden width $d$}{figure.caption.29}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces 3-seed equal-budget component ablation on \texttt  {Classic-15} ($K=12, n_s=3, I_{\max }=45$, seeds $\{42,101,202\}$) from \texttt  {code/classical\_benchmark.ipynb}.}}{12}{table.caption.30}\protected@file@percent }
+\newlabel{tab:ablation}{{10}{12}{3-seed equal-budget component ablation on \texttt {Classic-15} ($K=12, n_s=3, I_{\max }=45$, seeds $\{42,101,202\}$) from \texttt {code/classical\_benchmark.ipynb}}{table.caption.30}{}}
 \bibcite{roy1964}{{12}{1964}{{Roy \& Sussmann}}{{}}}
 \bibcite{sun2023}{{13}{2023}{{Sun \& Yang}}{{}}}
 \bibcite{taillard1993}{{14}{1993}{{Taillard}}{{}}}
@@ -125,8 +129,4 @@
 \bibcite{topcuoglu2002heft}{{17}{2002}{{Topcuoglu et~al.}}{{}}}
 \bibcite{valls2005}{{18}{2005}{{Valls et~al.}}{{}}}
 \bibcite{zhang2020}{{19}{2020}{{Zhang et~al.}}{{}}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Leakage-free GNN hyperparameter sensitivity curves (vector \texttt  {pgfplots}) on held-out \texttt  {Val-24} matching \texttt  {code/classical\_benchmark.ipynb} Table 4C across (A) depth $L$ and (B) hidden width $d$.}}{12}{figure.caption.29}\protected@file@percent }
-\newlabel{fig:gnn_tuning}{{3}{12}{Leakage-free GNN hyperparameter sensitivity curves (vector \texttt {pgfplots}) on held-out \texttt {Val-24} matching \texttt {code/classical\_benchmark.ipynb} Table 4C across (A) depth $L$ and (B) hidden width $d$}{figure.caption.29}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces 3-seed equal-budget component ablation on \texttt  {Classic-15} ($K=12, n_s=3, I_{\max }=45$, seeds $\{42,101,202\}$) from \texttt  {code/classical\_benchmark.ipynb}.}}{12}{table.caption.30}\protected@file@percent }
-\newlabel{tab:ablation}{{10}{12}{3-seed equal-budget component ablation on \texttt {Classic-15} ($K=12, n_s=3, I_{\max }=45$, seeds $\{42,101,202\}$) from \texttt {code/classical\_benchmark.ipynb}}{table.caption.30}{}}
-\gdef \@abspage@last{12}
+\gdef \@abspage@last{13}
