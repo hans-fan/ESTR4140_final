@@ -1,80 +1,73 @@
-This version is stronger. I would raise the score from **84/100 to 86/100**. The remaining changes are mostly clarification and presentation issues rather than structural weaknesses.
+I reviewed the newest version, `paper(20261208-130349).pdf`. Overall, it remains a strong report, but I noticed that the most important issue from my previous review has **not been fixed yet**.
 
-## **Updated score**
+My score remains **84/100**. I would not increase it just because of the new version.
 
-| Rubric                    | Previous | Now    |
-| ------------------------- | -------- | ------ |
-| Introduction (15%)        | 13       | 13     |
-| Related Work (15%)        | 13       | 13     |
-| Data (15%)                | 13       | 13     |
-| Approach (20%)            | 18       | 18     |
-| Experiments (25%)         | 19       | 20     |
-| Conclusion (5%)           | 4        | 4      |
-| Writing & Formatting (5%) | 4        | 5      |
-| **Total**                 | **84**   | **86** |
+## **1. Updated grading**
 
-86/100 — Very good
+| Criterion            | Score      | Assessment                                                                        |
+| -------------------- | ---------- | --------------------------------------------------------------------------------- |
+| Introduction         | 13/15      | Clear motivation and well-defined contributions                                   |
+| Related Work         | 13/15      | Good coverage of classical scheduling and neural methods                          |
+| Data                 | 13/15      | Detailed provenance, construction assumptions and leakage controls                |
+| Approach             | 16/20      | Strong technical detail, but one important mathematical terminology error remains |
+| Experiments          | 20/25      | Broad comparisons, ablations, statistical tests and error analysis                |
+| Conclusion           | 4/5        | Good summary and honest limitations                                               |
+| Writing & Formatting | 5/5        | Professional structure and presentation                                           |
+| **Total**            | **84/100** |                                                                                   |
 
-## **What has improved**
+## **2. The most important unresolved issue: Copeland terminology**
 
-**1. The real-world comparison is much clearer.**
+On pages 1, 2 and 6, you repeatedly describe your method as computing **exact Copeland scores/preferences**.
 
-On page 8, Table 3 now explicitly defines mean relative gap against the best-baseline reference separately from the win/tie count. The text also explains why AirOpsEnv can have 15/30 win/tie outcomes while still recording a positive mean relative gap. This resolves an important ambiguity in the earlier version.
+However, your actual equation computes a negative mean pairwise margin:
 
-**2. The limitations are now properly acknowledged.**
+\\[ \hat{s}\_u=-\frac{1}{|O_m|}\sum\_{v\in O_m}\ell\_{uv} \\]
 
-Page 12 explicitly identifies four limitations:
+This is not the standard Copeland score. Standard Copeland scoring counts pairwise wins and losses:
 
-- The GPU/CPU hardware split.
-- The lack of separate ablations for individual DAG optimizations.
-- The fact that the real-world datasets are derived scheduling environments, not direct production deployments.
-- The distinction between Ridge architectural proxies and full reproductions of competing neural methods.
+\\[ C(u)=\sum\_{v\ne u}\operatorname{sign}(\ell\_{uv}) \\]
 
-This is good scientific reporting. It makes the paper's claims more defensible.
+Your centroid identity is mathematically correct for the negative mean pairwise margin, but it does not calculate standard Copeland scores.
 
-**3. The lower-bound issue is explained.**
+**I strongly recommend changing these terms throughout the report:**
 
-The 291.33% WfCommons gap is potentially alarming, but the report now explains why the capacity-load component of the lower bound vanishes under the constructed resource eligibility constraints. It also compares against the non-circular best-baseline reference and OR-Tools, giving readers more useful comparisons.
+| Current wording                  | Recommended wording                 |
+| -------------------------------- | ----------------------------------- |
+| Exact Copeland Centroid Identity | Exact Mean-Margin Centroid Identity |
+| Exact Copeland scores            | Exact Mean-Margin Scores            |
+| Copeland preferences             | Pairwise-Margin Preferences         |
 
-**4. The overall presentation is cleaner.**
+You do not need to change the formula or implementation if mean-margin scoring is what you intended.
 
-The report now reads more like a complete research paper, with a clear methodology, benchmark construction, experiments, ablations, error analysis, limitations, and references. The previous “Preprint. Under review.” declaration is also gone.
+This is a terminology and conceptual accuracy issue, not a failure of the centroid derivation itself.
 
-## **Remaining issues I would fix**
+## **3. What is already good**
 
-These are relatively small, but I would address them before submission.
+Several aspects of the report are now particularly strong:
 
-### **1. AirOpsEnv has a small numerical inconsistency**
+- **Data construction (pages 4–5):** You explain how the AirOpsEnv and WfCommons instances are constructed, including the simulated resource assumptions. This makes the experiments much easier to assess honestly.
+- **Benchmark fairness (pages 8–9):** You distinguish published results from your Ridge-adapted architectural proxies rather than presenting them as full reproductions of competing methods.
+- **Statistical analysis (page 12):** The three-seed ablation and paired Wilcoxon tests are useful additions. You also acknowledge that several differences are not statistically significant.
+- **Limitations (pages 11–12):** You explicitly acknowledge that the DAG-specific mechanisms have not been individually ablated and that the real-world datasets are derived environments rather than direct production deployments.
+- **WfCommons analysis (page 8):** The explanation of why the critical-path lower bound is loose is important. You correctly distinguish lower-bound quality from actual performance against external baselines.
 
-- Abstract, page 1: **+0.69%** mean relative gap versus CBB.
-- Table 3, page 8: **+0.69%**.
-- Section 5.1, page 8: **0.70%** mean gap to Best-Found.
+paper(20261208-130349).pdf
 
-The difference might be rounding, but use one consistent value and label the metric consistently.
+## **4. Remaining weaknesses**
 
-### **2. Be careful with the published neural baseline comparison**
+I would prioritize these in this order:
 
-Your report correctly acknowledges that the published L2D, RL-GNN, ScheduleNet and L2S results were obtained under different evaluation protocols. Keep this qualification.
+1. **Fix the Copeland terminology.** This is the clearest technical correction.
+2. **DAG-specific ablations:** The four additional mechanisms are described, but their individual contributions remain unverified. This is a legitimate limitation, not something you can fix merely by improving the wording.
+3. **Neural baseline comparisons:** Your report is appropriately cautious, but the Ridge proxies cannot establish superiority over fully retrained L2D, ScheduleNet or DIFUSCO implementations.
+4. **Figure 2:** The chart is readable in the rendered PDF, but some labels are quite small. It could be improved slightly.
 
-In particular, do not present the comparison as a definitive demonstration that your method is superior to fully reproduced versions of those methods. Your own report already makes this distinction appropriately.
+## **5. My final assessment**
 
-### **3. The DAG ablation is still the largest experimental weakness**
+I would classify this as a **good, technically substantial course project report**. Its strengths are the combination of neural drafting, deterministic feasibility verification, local search, extensive benchmark evaluation, and transparent discussion of limitations.
 
-You measure the combined improvement from Python to Numba and the DAG optimizations, but do not isolate the individual contributions of:
+I would not recommend another major rewrite. Fix the Copeland terminology, check the final PDF for formatting, and make sure the submitted notebooks reproduce the reported numbers.
 
-- Sweep-line verification.
-- Incremental readiness propagation.
-- Makespan-bound pruning and early stopping.
-- 2-opt bottleneck resource exchange.
+**Current score: 84/100.** Correcting the terminology could reasonably bring the report back to around 86/100, assuming no other issues emerge.
 
-You explicitly acknowledge this on page 12. That is good, but it still limits the strength of the experimental evidence for the individual innovations.
-
-I would not delay submission just to add this unless you have time to run the experiments reliably.
-
-## **Final assessment**
-
-My assessment is that this is now a **strong course project report**. It has a substantial technical contribution, broad benchmark evaluation, a reproducible methodology, meaningful comparisons, and a reasonably honest discussion of limitations.
-
-One important qualification: this is a report-based assessment, not an independent rerun of all the notebooks or verification of every experimental result. The actual code and benchmark construction still matter to the final grade.
-
-**My recommendation: submit after fixing the small AirOpsEnv numerical inconsistency.** I would not recommend another major rewrite.
+One important qualification: this is an assessment of the report itself. I have not independently rerun your notebooks or verified every experimental result.

@@ -33,7 +33,7 @@
 \maketitle
 
 \begin{abstract}
-Scheduling dependent tasks across shared, limited resources is a central combinatorial challenge in manufacturing, cloud workflow orchestration, and airline disruption recovery. Simple dispatching rules (e.g., \texttt{FCFS}, \texttt{SPT}, \texttt{MWKR}) execute in milliseconds but leave 15\%--37\% optimality gaps, while exact constraint solvers such as \texttt{OR-Tools CP-SAT} stall under sub-second budgets. Existing deep learning schedulers face a structural dilemma: step-by-step reinforcement learning (\texttt{L2D}, \texttt{ScheduleNet}) incurs one sequential neural pass per dispatching decision, whereas pairwise edge-prediction models (\texttt{DIFUSCO}) risk cyclic infeasibility and materialize dense pairwise edge tensors. We present \textbf{CoDraft} (\emph{Consensus-Guided Speculative Schedule Drafting}), a three-stage neural-hybrid scheduler operating solely on node-level embeddings and machine centroids: (1) a 3-layer relational GNN (\texttt{SpeculativeDraftGNN}, 216,364 parameters) that encodes 11 scale-invariant topological features and computes exact Copeland preferences via a skew-symmetric bilinear centroid identity without materializing pairwise edge tensors; (2) a machine-indexed Giffler--Thompson active verifier with bidirectional double justification that guarantees 100\% feasible semi-active DAG schedules and locks unanimous high-confidence Hasse-adjacent transitions; and (3) a neural-filtered critical-block tabu search ($N_5 \cup \text{top-}3\,N_7$) executed with zero best-known-solution access. Tuning hyperparameters strictly on a held-out $10\times 10$ validation split (\texttt{Val-24}) with zero test leakage and evaluating across 242 public Operations Research benchmarks (\texttt{JSPLIB-162} and \texttt{DMU-80}), \textbf{CoDraft} achieves a \textbf{2.49\%} mean gap on untouched \texttt{Classic-15} in \textbf{4.93\,ms} (cutting gaps by $7.8$--$19.0$ percentage points over equal-budget ridge-adapted DL proxies), 6.83\% across \texttt{JSPLIB-162} (26/162 exact optima in 26.0\,ms), 8.26\% on \texttt{Taillard-80} (\textbf{1.18\%} on $100\times 20$, outperforming published \texttt{L2D}, \texttt{RL-GNN}, \texttt{ScheduleNet}, and greedy \texttt{L2S} figures), and 17.52\% on \texttt{DMU-80} (25.4\,ms). Transferred to 60 real-world-derived scheduling traces (\textbf{CoDraft-DAG}) with a sweep-line slot verifier and 2-opt bottleneck exchange, it achieves a \textbf{2.97\%} mean gap to the independent topological lower bound $C_{\mathrm{LB}}$ (\textbf{11/30} exact LB optima, \textbf{15/30} win/tie and $+0.69\%$ mean relative gap vs.\ best-baseline $C_{\mathrm{BB}}$ in \textbf{32.4\,ms}, \textbf{27/3/0} vs.\ 1.0\,s \texttt{OR-Tools}) on 30 JetBlue disruption days (\texttt{AirOpsEnv-30}) and \textbf{11/30} strict wins over all baselines combined ($+0.72\%$ mean relative gap vs.\ $C_{\mathrm{BB}}$, \textbf{21/0/9} vs.\ 1.0\,s \texttt{OR-Tools}, \textbf{11/0/0} vs.\ equal-budget \texttt{OR-Tools} solved instances) on 30 real-DAG scientific workflows (\texttt{WfCommons-30}) in \textbf{95.0\,ms}.
+Scheduling dependent tasks across shared, limited resources is a central combinatorial challenge in manufacturing, cloud workflow orchestration, and airline disruption recovery. Simple dispatching rules (e.g., \texttt{FCFS}, \texttt{SPT}, \texttt{MWKR}) execute in milliseconds but leave 15\%--37\% optimality gaps, while exact constraint solvers such as \texttt{OR-Tools CP-SAT} stall under sub-second budgets. Existing deep learning schedulers face a structural dilemma: step-by-step reinforcement learning (\texttt{L2D}, \texttt{ScheduleNet}) incurs one sequential neural pass per dispatching decision, whereas pairwise edge-prediction models (\texttt{DIFUSCO}) risk cyclic infeasibility and materialize dense pairwise edge tensors. We present \textbf{CoDraft} (\emph{Consensus-Guided Speculative Schedule Drafting}), a three-stage neural-hybrid scheduler operating solely on node-level embeddings and machine centroids: (1) a 3-layer relational GNN (\texttt{SpeculativeDraftGNN}, 216,364 parameters) that encodes 11 scale-invariant topological features and computes exact mean-margin preferences via a skew-symmetric bilinear centroid identity without materializing pairwise edge tensors; (2) a machine-indexed Giffler--Thompson active verifier with bidirectional double justification that guarantees 100\% feasible semi-active DAG schedules and locks unanimous high-confidence Hasse-adjacent transitions; and (3) a neural-filtered critical-block tabu search ($N_5 \cup \text{top-}3\,N_7$) executed with zero best-known-solution access. Tuning hyperparameters strictly on a held-out $10\times 10$ validation split (\texttt{Val-24}) with zero test leakage and evaluating across 242 public Operations Research benchmarks (\texttt{JSPLIB-162} and \texttt{DMU-80}), \textbf{CoDraft} achieves a \textbf{2.49\%} mean gap on untouched \texttt{Classic-15} in \textbf{4.93\,ms} (cutting gaps by $7.8$--$19.0$ percentage points over equal-budget ridge-adapted DL proxies), 6.83\% across \texttt{JSPLIB-162} (26/162 exact optima in 26.0\,ms), 8.26\% on \texttt{Taillard-80} (\textbf{1.18\%} on $100\times 20$, outperforming published \texttt{L2D}, \texttt{RL-GNN}, \texttt{ScheduleNet}, and greedy \texttt{L2S} figures), and 17.52\% on \texttt{DMU-80} (25.4\,ms). Transferred to 60 real-world-derived scheduling traces (\textbf{CoDraft-DAG}) with a sweep-line slot verifier and 2-opt bottleneck exchange, it achieves a \textbf{2.97\%} mean gap to the independent topological lower bound $C_{\mathrm{LB}}$ (\textbf{11/30} exact LB optima, \textbf{15/30} win/tie and $+0.69\%$ mean relative gap vs.\ best-baseline $C_{\mathrm{BB}}$ in \textbf{32.4\,ms}, \textbf{27/3/0} vs.\ 1.0\,s \texttt{OR-Tools}) on 30 JetBlue disruption days (\texttt{AirOpsEnv-30}) and \textbf{11/30} strict wins over all baselines combined ($+0.72\%$ mean relative gap vs.\ $C_{\mathrm{BB}}$, \textbf{21/0/9} vs.\ 1.0\,s \texttt{OR-Tools}, \textbf{11/0/0} vs.\ equal-budget \texttt{OR-Tools} solved instances) on 30 real-DAG scientific workflows (\texttt{WfCommons-30}) in \textbf{95.0\,ms}.
 \end{abstract}
 
 % ==============================================================================
@@ -49,7 +49,7 @@ Recent deep learning schedulers aim to bridge this speed--quality gap, yet intro
 
 \textbf{Overall Plan and Contributions:} Inspired at a high level by the separation of fast proposal and deterministic verification in speculative decoding~\citep{leviathan2023}---serving as an architectural design analogy rather than token-level rejection sampling---we propose \textbf{CoDraft} (\emph{Consensus-Guided Speculative Schedule Drafting}), which decouples \emph{one-pass neural drafting} from \emph{strict active verification and targeted critical-path repair}. Our contributions are fourfold:
 \begin{enumerate}
-    \item \textbf{Single-Pass Node-Factorized Neural Drafting:} \texttt{SpeculativeDraftGNN} encodes 11 scale-invariant topological features via centered machine-clique residuals ($\bar{h}_{\mu(u)} - h_u$) and skew-symmetric bilinear factors $(q_u, k_u)$, yielding exact Copeland scores from node-level embeddings and machine centroids without materializing pairwise edge tensors.
+    \item \textbf{Single-Pass Node-Factorized Neural Drafting:} \texttt{SpeculativeDraftGNN} encodes 11 scale-invariant topological features via centered machine-clique residuals ($\bar{h}_{\mu(u)} - h_u$) and skew-symmetric bilinear factors $(q_u, k_u)$, yielding exact mean-margin scores from node-level embeddings and machine centroids without materializing pairwise edge tensors.
     \item \textbf{100\% Feasible Active Verification \& Consensus Locking:} A machine-indexed Giffler--Thompson verifier with bidirectional double justification~\citep{valls2005} guarantees 100\% valid semi-active DAGs across diverse lookahead windows, and locks unanimous high-confidence Hasse-adjacent machine transitions.
     \item \textbf{Neural-Filtered Critical-Block Tabu Search \& DAG Extensions:} Under a tight budget ($n_{\mathrm{starts}}=3, I_{\max}=45$), Stage 3 explores $N_5$ boundary swaps~\citep{nowicki1996} plus the top-3 neural-ranked $N_7$ relocations~\citep{balas1998} without per-step GNN calls or best-known-solution (BKS) access. For general Resource-Constrained DAGs (\textbf{CoDraft-DAG}), we introduce a single-pass sweep-line slot verifier, incremental readiness propagation, load-balanced SGS drafts, and 2-opt bottleneck resource exchange to handle multi-capacity heterogeneous pools cleanly.
     \item \textbf{Leakage-Free Validation \& Non-Circular Evaluation:} We tune all GNN hyperparameters strictly on held-out \texttt{Val-24}, evaluate zero-shot across 242 untouched public OR benchmarks (\texttt{JSPLIB-162}, \texttt{DMU-80}) and 60 real-world operational traces (\texttt{AirOpsEnv-30}, \texttt{WfCommons-30}) using independent lower bounds ($C_{\mathrm{LB}}$) and non-circular best-baseline references ($C_{\mathrm{BB}}$), and verify 100\% schedule feasibility.
@@ -111,10 +111,10 @@ We evaluate zero-shot generalization on two canonical OR archives with published
 
 \paragraph{Real-World Operational Traces: Benchmark Construction \& Modeling Assumptions (60 Instances).}
 Because real-world operational traces do not come with pre-packaged JSSP matrices or published BKS values, \texttt{code/create\_benchmarks.ipynb} builds two 30-instance \texttt{DAGInstance} suites from public operational records under explicit, reproducible modeling assumptions, and pairs every instance with independent, non-circular reference answers. Crucially, these suites evaluate \emph{realistic derived scheduling environments} rather than direct production deployment: \texttt{AirOpsEnv-30} combines real flight/tail records with modeled gate-capacity pools, turnaround buffers, and fleet-substitution penalties, while \texttt{WfCommons-30} pairs real Pegasus workflow DAGs and task runtimes with simulated heterogeneous resource pools and selects smaller workflows ($20 \le N \le 220$) per family.
-\begin{itemize}
+\begin{itemize}\sloppy
     \item \textbf{\texttt{AirOpsEnv-30} (\texttt{airline\_recovery\_airops\_30.json}):} Extracted from 30 real JetBlue disruption-recovery instances spanning 26 distinct calendar dates in \texttt{earakely-scale/AirOpsEnv-AgentEnv} (\texttt{v1-eval} and \texttt{v1-train} Parquet logs)~\citep{airopsenv2025}, retaining instances with $\ge 20$ valid flight rows ($N \in [76, 194]$ legs, mean $122.4$). Four modeling assumptions map these logs to \texttt{DAGInstance}: (1) \emph{Flight \& Turnaround Duration}: scheduled flight time is clamped to $\ge 25$\,min (with $+24$\,h wrap for overnight arrivals) plus a fixed $25$-minute ground turnaround buffer (min-eligible mean $195.5$\,min); (2) \emph{Release Times}: earliest release times $r_u^{\mathrm{rel}}$ are parsed from expected departures (falling back to scheduled departure if unavailable, with $+24$\,h wrap if $>3$\,h earlier than scheduled) and shifted so the earliest flight starts at $0$; (3) \emph{Aircraft Tail \& Airport Gate Resources}: each distinct tail maps to a unit-capacity primary resource ($C_m=1$), while the top-4 busiest origin airports form modeled secondary gate/slot capacity pools ($C_m = \max(2, \lfloor \text{flights}_m / 10\rfloor)$), yielding $M \in [33, 61]$ resources (mean $39.6$); and (4) \emph{Tail Precedence \& Fleet Substitution}: chronological flights on the same original tail form $40$--$154$ turnaround precedence edges (mean $86.8$, verified acyclic via Kahn's algorithm), while each flight is eligible for its original tail plus up to $2$ same-fleet-type tails with a $+10$-minute turnaround penalty and $100 \to 280$ swap cost.
     \item \textbf{\texttt{WfCommons-30} (\texttt{ai\_orchestration\_orchbench\_30.json}):} Extracted from 30 real Pegasus workflow DAGs ($20 \le N \le 220$ tasks; mean $105.2$) across 7 scientific/AI families (\texttt{1000genome}, \texttt{cycles}, \texttt{epigenomics}, \texttt{montage}, \texttt{seismology}, \texttt{soykb}, \texttt{srasearch})~\citep{wfcommons2022}, selecting up to 6 smallest valid workflows per family (and filling to 30 from \texttt{srasearch}); this size filter keeps sub-second benchmarking tractable, so conclusions apply to small-to-medium scientific DAGs rather than thousand-task workflows. Three construction assumptions apply: (1) \emph{Strict Runtime \& DAG Fidelity}: workflows with missing, non-positive, or non-finite \texttt{runtimeInSeconds} are rejected (no silent fallback), and 100\% of original \texttt{parents}/\texttt{children} edges ($30$--$444$ edges, mean $164.9$) are preserved and verified acyclic via Kahn's sort; (2) \emph{Simulated Heterogeneous Resource Pools}: because Pegasus logs do not specify multi-server pool capacities, we construct $M = \max(6, \min(10, |\text{categories}| + 2)) \in [6, 10]$ pools (mean $8.2$) with capacities $C_m = 1$ ($m<2$), $2$ ($2\le m<5$), $3$ ($m\ge 5$), speed multipliers $0.85 + 0.08m$, and cost rates $1.40 - 0.08m$; and (3) \emph{Category-Based Eligibility}: each task is eligible for $k_{\mathrm{el}} \in \{2, 3\}$ consecutive cyclic pools anchored at its category's primary pool (sampled with fixed \texttt{seed=2026}), with duration $\max(0.5, \mathrm{round}(\mathrm{runtime} \times \mathrm{speed}_m, 1))$ and $r_u^{\mathrm{rel}}=0$.
-    \item \textbf{Independent \& Non-Circular Reference Answers ($C_{\mathrm{LB}}$ and $C_{\mathrm{BB}}$):} For every real-world instance, we compute two non-circular reference answers: (1) the exact \emph{topological lower bound} $C_{\mathrm{LB}} = \max\!\big(\max_u (r_u^{\mathrm{rel}} + \mathrm{longest\_path}_u),\; \max_m \lceil \sum_{u \in O_m^{\mathrm{only}}} \tau_{u,m} / C_m \rceil\big)$, spanning $[1148.0, 5926.0]$\,min on \texttt{AirOpsEnv-30} and $[3.2, 6884.8]$\,s on \texttt{WfCommons-30}; and (2) the \emph{Best-Baseline Reference Makespan} $C_{\mathrm{BB}}$, defined as the minimum makespan across all external/baseline solvers (\texttt{FCFS}, \texttt{SPT}, \texttt{MWKR}, \texttt{HEFT}, \texttt{Classical DAG Tabu}, and multi-worker \texttt{OR-Tools CP-SAT} at both equal budget and a $1.0$\,s reference budget), \emph{strictly excluding \textbf{CoDraft-DAG}} so our model never participates in its own reference target. On \texttt{AirOpsEnv-30}, 11/30 instances reach $C_{\mathrm{LB}}$ (proven global optima).
+    \item \textbf{Independent \& Non-Circular Reference Answers ($C_{\mathrm{LB}}$ and $C_{\mathrm{BB}}$):} For every real-world instance, we compute two non-circular reference answers: (1) the exact \emph{topological lower bound} $C_{\mathrm{LB}} = \max\!\big(\max_u (r_u^{\mathrm{rel}} + \mathrm{longest\_path}_u),\; \max_m \lceil \sum_{u \in O_m^{\mathrm{only}}} \tau_{u,m} / C_m \rceil\big)$, spanning $[1148.0, 5926.0]$\,min on \texttt{AirOpsEnv-30} and $[3.2, 6884.8]$\,s on \texttt{WfCommons-30}; and (2) the \emph{Best-Baseline Reference Makespan} $C_{\mathrm{BB}}$, defined as the minimum makespan across all external/baseline solvers (\texttt{FCFS}, \texttt{SPT}, \texttt{MWKR}, \texttt{HEFT}, \texttt{Classical DAG Tabu}, and multi-worker \texttt{OR-Tools CP-SAT} at both equal budget and a $1.0$\,s reference budget), \emph{strictly excluding \textbf{CoDraft-DAG}} so our model never participates in its own reference target. On \texttt{AirOpsEnv-30}, \textbf{CoDraft-DAG} reaches $C_{\mathrm{LB}}$ on 11/30 instances (proven global optima; Section~\ref{sec:experiments}).
 \end{itemize}
 
 \paragraph{Qualitative Examples.}
@@ -134,7 +134,7 @@ Concrete instances illustrate both the problem structure and reference answers: 
         Taillard-Protocol $10\times 10$ & Train / Val & 192 / 24 & 100 & 10 & 90 (job chains) & Teacher $N_5/N_7$; \texttt{OR-Tools} 2\,s on Val-24 \\
         \texttt{JSPLIB-162} (incl.\ \texttt{Classic-15}) & Public OR Test & 162 & 36--2,000 & 5--20 & 30--1,900 & Published BKS; $\tau \in [0, 100]$ \\
         \texttt{DMU-80} (Demirkol et al.) & Public OR Test & 80 & 300--1,000 & 15--20 & 285--950 & Published BKS; $\tau \in [1, 200]$ \\
-        \texttt{AirOpsEnv-30} (JetBlue) & Real-World Test & 30 & 76--194 (122.4) & 33--61 (39.6) & 40--154 (86.8) & $C_{\mathrm{LB}} \in [1148, 5926]$; $C_{\mathrm{BB}}$ (11/30 Opt) \\
+        \texttt{AirOpsEnv-30} (JetBlue) & Real-World Test & 30 & 76--194 (122.4) & 33--61 (39.6) & 40--154 (86.8) & $C_{\mathrm{LB}} \in [1148, 5926]$; $C_{\mathrm{BB}}$ (non-circular) \\
         \texttt{WfCommons-30} (Pegasus) & Real-World Test & 30 & 22--219 (105.2) & 6--10 (8.2) & 30--444 (164.9) & $C_{\mathrm{LB}} \in [3.2, 6884.8]$; $C_{\mathrm{BB}}$ (non-circular) \\
         \bottomrule
     \end{tabular}%
@@ -224,6 +224,7 @@ To handle multi-capacity heterogeneous resource pools and arbitrary DAG topologi
 
 % ==============================================================================
 \section{Experiments}
+\label{sec:experiments}
 % ==============================================================================
 All experiments were executed without BKS access during search on a Kaggle 2$\times$ Tesla T4 GPU + 4-worker CPU host. To report accurate end-to-end timings without CPU-only ambiguity: in \texttt{code/classical\_benchmark.ipynb}, Stage 1 single-pass \texttt{SpeculativeDraftGNN} inference runs on GPU (\texttt{cuda:0}, with verified NumPy CPU fallback) while Stage 2 and Stage 3 compiled CPU kernels, classical dispatching rules, Ridge proxies, and \texttt{OR-Tools CP-SAT} run on CPU; in \texttt{code/real\_life\_benchmark.ipynb}, Stage 1 is batched across \texttt{T4 x2} CUDA (\texttt{DataParallel} + AMP: $48.1$\,ms / $1.60$\,ms per instance on \texttt{AirOpsEnv-30}, $81.0$\,ms / $2.70$\,ms per instance on \texttt{WfCommons-30}) and added to uncontended sequential CPU Stage 2+3 latency. All compiled CPU kernels are warmed up prior to timing, and every output schedule is independently verified for 100\% precedence, release-time, and resource-capacity feasibility. We report: (1) main comparisons on real-world-derived and public OR benchmarks, (2) comparison against published deep learning paper figures and live equal-budget proxies, (3) leakage-free GNN hyperparameter tuning on \texttt{Val-24}, (4) 3-seed component ablations, and (5) error analysis and model interpretability.
 
@@ -281,10 +282,11 @@ Across all 242 public OR benchmarks (Table~\ref{tab:real242} and Figure~\ref{fig
 
 \begin{table}[t]
     \centering
-    \caption{End-to-end comparison on untouched \texttt{Classic-15} (\texttt{ft06/10/20, la01--05/16--20, abz5--6}) from \texttt{code/classical\_benchmark.ipynb} (Stage 1 GNN on GPU with CPU fallback; Stages 2--3 and baselines on CPU). \textbf{CoDraft} runs in 4.93\,ms end-to-end.}
+    \caption{End-to-end comparison on untouched \texttt{Classic-15} (\texttt{ft06/10/20, la01--05/16--20, abz5--6}) from \texttt{code/classical\_benchmark.ipynb} (Stage 1 GNN on GPU with CPU fallback; Stages 2--3 and baselines on CPU). \textbf{CoDraft} runs in 4.93\,ms end-to-end under the canonical benchmark protocol.}
     \label{tab:ft15}
     \scriptsize
     \setlength{\tabcolsep}{4pt}
+    \resizebox{\textwidth}{!}{%
     \begin{tabular}{lcccc}
         \toprule
         \textbf{Method} & \textbf{Mean Gap (\%)} & \textbf{Mean Time (ms)} & \textbf{Win/Tie/Loss (CoDraft vs.)} & \textbf{Wilcoxon $p$} \\
@@ -301,7 +303,8 @@ Across all 242 public OR benchmarks (Table~\ref{tab:real242} and Figure~\ref{fig
         \midrule
         \textbf{CoDraft (Ours)} & \textbf{2.49} & \textbf{4.93} & --- & --- \\
         \bottomrule
-    \end{tabular}
+    \end{tabular}%
+    }
 \end{table}
 
 \paragraph{Deep Learning Method Comparison: Published Research Paper Figures vs.\ Live Notebook Proxies.}
@@ -331,7 +334,7 @@ Against published constructive DRL figures, \textbf{CoDraft} (\textbf{8.26\%} on
         \texttt{ScheduleNet (Ridge Proxy)} & Live Notebook (Table 4B) & 18.72 & 8.10 & --- & 23.6\,ms \\
         \texttt{Diffusion-T16 (Ridge Proxy)} & Live Notebook (Table 4B) & 16.47 & 7.00 & --- & 8.7\,ms \\
         \midrule
-        \textbf{CoDraft (Ours)} & \textbf{Live Notebook (Tables 4B, 4F)} & \textbf{8.26} & \textbf{1.18} & 17.52 & \textbf{36.2\,ms (TA) / 25.4\,ms (DMU)} \\
+        \textbf{CoDraft (Ours)} & \textbf{Live Notebook (Tables 4B, 4F)} & 8.26 & \textbf{1.18} & 17.52 & \textbf{36.2\,ms (TA) / 25.4\,ms (DMU)} \\
         \bottomrule
     \end{tabular}%
     }
@@ -362,15 +365,15 @@ Against published constructive DRL figures, \textbf{CoDraft} (\textbf{8.26\%} on
 
 \begin{figure}[t]
     \centering
-    \begin{subfigure}[t]{0.50\textwidth}
+    \begin{subfigure}[t]{0.49\textwidth}
         \centering
         \begin{tikzpicture}
         \begin{axis}[
             ybar,
             bar width=4.5pt,
             width=\textwidth,
-            height=4.8cm,
-            ymin=0, ymax=42,
+            height=5.2cm,
+            ymin=0, ymax=44,
             ylabel={Mean Optimality Gap (\%)},
             ylabel style={font=\scriptsize},
             symbolic x coords={Classic-15,Taillard-80,JSPLIB-162,DMU-80},
@@ -392,33 +395,33 @@ Against published constructive DRL figures, \textbf{CoDraft} (\textbf{8.26\%} on
         \caption{242 Public OR Benchmarks (Mean Gap \%)}
     \end{subfigure}
     \hfill
-    \begin{subfigure}[t]{0.47\textwidth}
+    \begin{subfigure}[t]{0.49\textwidth}
         \centering
         \begin{tikzpicture}
         \begin{axis}[
             ybar,
-            bar width=9pt,
+            bar width=9.5pt,
             width=\textwidth,
-            height=4.8cm,
-            ymin=0, ymax=26,
+            height=5.2cm,
+            ymin=0, ymax=27,
             ylabel={Mean Optimality Gap (\%)},
             ylabel style={font=\scriptsize},
-            symbolic x coords={SPT,MWKR,L2D-R,Sched-R,Diff-R,N5-Tabu,CoDraft},
+            symbolic x coords={SPT,MWKR,{L2D (Ridge)},{SchedNet (Ridge)},{Diffusion (Ridge)},{N5 Tabu},CoDraft},
             xtick=data,
-            x tick label style={font=\tiny, rotate=20, anchor=east},
+            x tick label style={font=\scriptsize, rotate=28, anchor=east},
             y tick label style={font=\scriptsize},
             enlarge x limits=0.12,
             ymajorgrids=true,
             grid style=dashed,
             nodes near coords,
-            every node near coord/.append style={font=\tiny, /pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=2},
+            every node near coord/.append style={font=\tiny, yshift=1pt, /pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=2},
         ]
-        \addplot[fill=teal!65!black] coordinates {(SPT,17.50) (MWKR,22.55) (L2D-R,21.47) (Sched-R,14.54) (Diff-R,10.29) (N5-Tabu,4.09) (CoDraft,2.49)};
+        \addplot[fill=teal!65!black] coordinates {(SPT,17.50) (MWKR,22.55) ({L2D (Ridge)},21.47) ({SchedNet (Ridge)},14.54) ({Diffusion (Ridge)},10.29) ({N5 Tabu},4.09) (CoDraft,2.49)};
         \end{axis}
         \end{tikzpicture}
         \caption{\texttt{Classic-15} Equal-Budget Comparison (\%)}
     \end{subfigure}
-    \caption{Vector summary of live notebook results: (A) Mean optimality gaps across 242 public OR benchmarks (\texttt{Classic-15}, \texttt{Taillard-80}, \texttt{JSPLIB-162}, \texttt{DMU-80}); (B) Equal-budget comparison on untouched \texttt{Classic-15} against dispatching rules, Ridge-adapted DL proxies (\texttt{L2D-R}, \texttt{Sched-R}, \texttt{Diff-R}), and \texttt{Classical N5 Tabu}.}
+    \caption{Vector summary of live notebook results: (A) Mean optimality gaps across 242 public OR benchmarks (\texttt{Classic-15}, \texttt{Taillard-80}, \texttt{JSPLIB-162}, \texttt{DMU-80}); (B) Equal-budget comparison on untouched \texttt{Classic-15} against dispatching rules, Ridge-adapted DL proxies (\texttt{L2D (Ridge)}, \texttt{SchedNet (Ridge)}, \texttt{Diffusion (Ridge)}), and \texttt{Classical N5 Tabu}.}
     \label{fig:summary}
 \end{figure}
 
@@ -485,11 +488,11 @@ To eliminate test-set contamination, Table~\ref{tab:gnn_tuning} and Figure~\ref{
 \end{figure}
 
 \subsection{Multi-Seed Component Ablation}
-Under a strict equal budget ($K=12$ drafts, $n_s=3$, $I_{\max}=45$ on \texttt{Classic-15} across 3 training seeds $\{42, 101, 202\}$), Table~\ref{tab:ablation} isolates each stage's contribution using per-instance paired Wilcoxon tests ($n=15$). Full \textbf{CoDraft} achieves \textbf{2.41 $\pm$ 0.08\%} in \textbf{8.88\,ms}, significantly outperforming \texttt{Random Priorities + Tabu} (3.19\%, $p=1.611\times 10^{-2}$), and improving over \texttt{Classical 4-Rule + Tabu} ($2.43 \pm 0.05\%$, $p=0.850$), \texttt{Unconstrained Tabu (No Consensus, $N_5$)} ($2.49 \pm 0.16\%$, $p=0.695$), and \texttt{Consensus + $N_5$ Only} ($2.52 \pm 0.15\%$, $p=0.547$). Notably, on small \texttt{Classic-15} instances ($J \le 20$), 45 tabu iterations already explore most of the $N_5$ neighborhood when initialized from strong drafts, so differences among the non-random hybrid variants are within statistical noise while confirming that Hasse consensus locking and neural-filtered $N_7$ moves yield the lowest mean gap.
+Under a controlled 3-seed re-training ablation protocol ($K=12$ drafts, $n_s=3$, $I_{\max}=45$ on \texttt{Classic-15} across training seeds $\{42, 101, 202\}$), Table~\ref{tab:ablation} isolates each stage's contribution using per-instance paired Wilcoxon tests ($n=15$). Note that Table~\ref{tab:ft15} reports the canonical single-checkpoint benchmark evaluation (2.49\% mean gap in 4.93\,ms), whereas Table~\ref{tab:ablation} reports the 3-seed ablation protocol (yielding \textbf{2.41 $\pm$ 0.08\%} mean gap in \textbf{8.88\,ms}). Under this ablation protocol, full \textbf{CoDraft} significantly outperforms \texttt{Random Priorities + Tabu} (3.19\%, $p=1.611\times 10^{-2}$), and improves over \texttt{Classical 4-Rule + Tabu} ($2.43 \pm 0.05\%$, $p=0.850$), \texttt{Unconstrained Tabu (No Consensus, $N_5$)} ($2.49 \pm 0.16\%$, $p=0.695$), and \texttt{Consensus + $N_5$ Only} ($2.52 \pm 0.15\%$, $p=0.547$). Notably, on small \texttt{Classic-15} instances ($J \le 20$), 45 tabu iterations already explore most of the $N_5$ neighborhood when initialized from strong drafts, so differences among the non-random hybrid variants are within statistical noise while confirming that Hasse consensus locking and neural-filtered $N_7$ moves yield the lowest mean gap.
 
 \begin{table}[t]
     \centering
-    \caption{3-seed equal-budget component ablation on \texttt{Classic-15} ($K=12, n_s=3, I_{\max}=45$, seeds $\{42,101,202\}$) from \texttt{code/classical\_benchmark.ipynb}.}
+    \caption{3-seed equal-budget component ablation protocol on \texttt{Classic-15} ($K=12, n_s=3, I_{\max}=45$, seeds $\{42,101,202\}$) from \texttt{code/classical\_benchmark.ipynb}, distinct from the canonical single-checkpoint benchmark run in Table~\ref{tab:ft15}.}
     \label{tab:ablation}
     \scriptsize
     \setlength{\tabcolsep}{5pt}
