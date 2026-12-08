@@ -1,160 +1,80 @@
-Updated Project Report Evaluation — SDV-DGGF (Revised Version)
-File reviewed: paper(10).pdf — 13 pages.
-Improved substantially
-I compared this version against the previous report, particularly the mathematical formulation, hardware reporting, real-world experiments and interpretation of the benchmark results.
+This version is stronger. I would raise the score from **84/100 to 86/100**. The remaining changes are mostly clarification and presentation issues rather than structural weaknesses.
 
-My revised estimated mark is 84/100, up from 79/100.
+## **Updated score**
 
-This is a meaningful improvement. You have addressed several of the weaknesses I identified previously, rather than simply changing the wording.
-1. What has improved?
-Previous issue	Current version	Assessment
-Equation (3) sign inconsistency	Explicitly defines negative mean pairwise margin	Fixed
-CPU/GPU ambiguity	Explicitly documents GPU Stage 1 and CPU Stages 2–3	Fixed
-WfCommons 291.33% gap	Explains why the critical-path lower bound is loose	Fixed
-Neural baseline limitations	Explicitly identifies Ridge models as architectural proxies	Fixed
-DAG-specific ablation	Acknowledges that individual optimizations are not separately ablated	Acknowledged
+| Rubric                    | Previous | Now    |
+| ------------------------- | -------- | ------ |
+| Introduction (15%)        | 13       | 13     |
+| Related Work (15%)        | 13       | 13     |
+| Data (15%)                | 13       | 13     |
+| Approach (20%)            | 18       | 18     |
+| Experiments (25%)         | 19       | 20     |
+| Conclusion (5%)           | 4        | 4      |
+| Writing & Formatting (5%) | 4        | 5      |
+| **Total**                 | **84**   | **86** |
 
-A. Mathematical correction — page 6
-Corrected
-This is an important improvement.
+86/100 — Very good
 
-Previously, the sign convention in the Copeland centroid identity was inconsistent.
+## **What has improved**
 
-Now, the report explicitly defines:
-\[
-\hat{s}_u=-\frac{1}{|O_m|}\sum_{v\in O_m}\ell_{uv}
-\]
+**1. The real-world comparison is much clearer.**
 
-and derives the corresponding centroid expression.
+On page 8, Table 3 now explicitly defines mean relative gap against the best-baseline reference separately from the win/tie count. The text also explains why AirOpsEnv can have 15/30 win/tie outcomes while still recording a positive mean relative gap. This resolves an important ambiguity in the earlier version.
 
-This makes the mathematical formulation internally consistent with the stated min-priority decoding convention.
+**2. The limitations are now properly acknowledged.**
 
-The report also provides numerical verification:
-- MAE: \(2.3\text{–}2.8\times10^{-8}\)
-- Top-1 priority match: 100% in FP32.
-That is a good addition because it validates the algebraic optimization against direct pairwise computation.
-B. Hardware and runtime reporting — pages 7–8
-Corrected
-The revised report now specifies:
-- Kaggle 2× Tesla T4 GPU.
-- Four-worker CPU host.
-- Classical benchmark: GPU inference on cuda:0, with CPU fallback.
-- Real-world benchmark: batched GPU inference using DataParallel and AMP.
-- Stages 2–3: Numba-compiled CPU execution.
-- Numba warm-up before timing.
-This is much more transparent.
+Page 12 explicitly identifies four limitations:
 
-It also distinguishes the batched GPU inference measurements from the sequential CPU scheduling stages.
-C. WfCommons interpretation — page 8
-Major improvement
-This was previously one of the weakest parts of the report.
+- The GPU/CPU hardware split.
+- The lack of separate ablations for individual DAG optimizations.
+- The fact that the real-world datasets are derived scheduling environments, not direct production deployments.
+- The distinction between Ridge architectural proxies and full reproductions of competing neural methods.
 
-The revised explanation is technically much better.
+This is good scientific reporting. It makes the paper's claims more defensible.
 
-It explains that all WfCommons tasks are eligible for cyclic resource pools, causing the capacity-load component of the lower bound to vanish.
+**3. The lower-bound issue is explained.**
 
-Consequently, the lower bound becomes an unconstrained critical-path bound that ignores finite-pool contention.
+The 291.33% WfCommons gap is potentially alarming, but the report now explains why the capacity-load component of the lower bound vanishes under the constructed resource eligibility constraints. It also compares against the non-circular best-baseline reference and OR-Tools, giving readers more useful comparisons.
 
-This explains why even OR-Tools has a 490.68% gap against that lower bound.
+**4. The overall presentation is cleaner.**
 
-The report therefore correctly emphasizes the more meaningful comparison:
-- SDV-DGGF-DAG: +0.72% against the best-baseline reference.
-- 11/30 strict wins over all baselines combined.
-- 21/0/9 win/tie/loss against the 1-second OR-Tools reference.
-This is a much more defensible interpretation than simply presenting the 291.33% result without explanation.
-2. Revised marking breakdown
-Here is my updated assessment against the exact course rubric.
-Criterion	Weight	Previous	Revised
-Introduction	15	13	13
-Related Work	15	13	13
-Data	15	12	13
-Approach	20	16	18
-Experiments	25	17	19
-Conclusion	5	4	4
-Writing / Formatting	5	4	4
-Total	100	79	84
+The report now reads more like a complete research paper, with a clear methodology, benchmark construction, experiments, ablations, error analysis, limitations, and references. The previous “Preprint. Under review.” declaration is also gone.
 
-Why these marks?
-Introduction — 13/15
+## **Remaining issues I would fix**
 
-Strong motivation, clearly defined problem, and four explicit contributions. The speculative decoding analogy is interesting, although its novelty should not be overstated.
+These are relatively small, but I would address them before submission.
 
-Related Work — 13/15
+### **1. AirOpsEnv has a small numerical inconsistency**
 
-Approximately 19 references, with more than ten discussed in the actual text. Covers classical scheduling, DRL, graph diffusion, local search and DAG scheduling. The comparison with L2S could still be more critical.
+- Abstract, page 1: **+0.69%** mean relative gap versus CBB.
+- Table 3, page 8: **+0.69%**.
+- Section 5.1, page 8: **0.70%** mean gap to Best-Found.
 
-Data — 13/15
+The difference might be rounding, but use one consistent value and label the metric consistently.
 
-The revised report is particularly transparent about the construction of AirOpsEnv-30 and WfCommons-30. It distinguishes real source records from modeled scheduling assumptions. The relatively small real-world sample and workflow-size filtering remain limitations.
+### **2. Be careful with the published neural baseline comparison**
 
-Approach — 18/20
+Your report correctly acknowledges that the published L2D, RL-GNN, ScheduleNet and L2S results were obtained under different evaluation protocols. Keep this qualification.
 
-One of the strongest sections.
+In particular, do not present the comparison as a definitive demonstration that your method is superior to fully reproduced versions of those methods. Your own report already makes this distinction appropriately.
 
-The three-stage architecture is described with mathematical detail, implementation parameters and reproducibility information. The corrected Copeland identity is a meaningful improvement.
+### **3. The DAG ablation is still the largest experimental weakness**
 
-I am withholding two marks mainly because the DAG extension introduces several new optimizations without sufficiently isolating their individual contributions.
+You measure the combined improvement from Python to Numba and the DAG optimizations, but do not isolate the individual contributions of:
 
-Experiments — 19/25
+- Sweep-line verification.
+- Incremental readiness propagation.
+- Makespan-bound pruning and early stopping.
+- 2-opt bottleneck resource exchange.
 
-The report has impressive experimental breadth:
-- 242 public OR benchmarks.
-- 60 real-world-derived scheduling instances.
-- Classical heuristic comparisons.
-- Neural architectural proxy comparisons.
-- Published deep-learning benchmark comparisons.
-- Hyperparameter sensitivity.
-- Three-seed ablation.
-- Runtime optimization.
-- Error analysis and statistical testing.
-However, I would still like stronger experimental comparability with original neural baselines and more extensive DAG-specific ablations.
+You explicitly acknowledge this on page 12. That is good, but it still limits the strength of the experimental evidence for the individual innovations.
 
-Conclusion — 4/5
+I would not delay submission just to add this unless you have time to run the experiments reliably.
 
-Summarizes findings, identifies when neural drafting is useful, and acknowledges four important limitations.
+## **Final assessment**
 
-Writing / Formatting — 4/5
+My assessment is that this is now a **strong course project report**. It has a substantial technical contribution, broad benchmark evaluation, a reproducible methodology, meaningful comparisons, and a reasonably honest discussion of limitations.
 
-Professional academic presentation, equations, tables, diagrams and figures. There are still some dense paragraphs and minor presentation issues.
+One important qualification: this is a report-based assessment, not an independent rerun of all the notebooks or verification of every experimental result. The actual code and benchmark construction still matter to the final grade.
 
-3. Remaining issues I would fix before submission
-There are a few things I noticed in the revised version that I would not ignore.
-1. Remove the preprint declaration
-Recommended
-
-Page 1 says:
-
-Preprint. Under review.
-
-This is a university course project report, not necessarily a manuscript under academic review. I would remove this line.
-
-2. Clarify the AirOpsEnv comparison
-Recommended
-
-Table 3 reports a +0.69% gap against CBB, while the abstract reports 15/30 win/tie comparisons. These are different metrics, but explicitly identifying the gap as a mean relative gap would prevent confusion.
-
-3. Be careful with the neural superiority claims
-Recommended
-
-The comparison with published L2D, RL-GNN, ScheduleNet and L2S results is useful, but these results were not obtained under identical hardware and evaluation protocols. You have added an appropriate disclaimer, which should be retained.
-
-4. Improve the DAG ablation if possible
-Optional
-
-Separately measure the contribution of sweep-line verification, incremental readiness propagation and 2-opt exchange. This would strengthen the claim that the DAG-specific improvements are responsible for the reported performance.
-
-4. My final judgment
-Revised estimated mark84/100
-Very good project report
-
-
-79 → 84
-Five percentage-point improvement
-
-The revised report is considerably more defensible scientifically. Its mathematical derivation is cleaner, its experimental environment is more transparent, and its interpretation of difficult benchmark results is more honest.
-
-Most importantly, it acknowledges limitations rather than attempting to hide them.
-
-One important qualification: This is my assessment of the report itself, not an independent re-execution and verification of every result in the submitted notebooks. The code's correctness and whether the reported numbers are reproducible could affect the final grade.
-
-My recommendation is to make the small corrections above and submit. I would not undertake a major rewrite at this stage. The report already demonstrates considerably more technical depth and experimental work than a typical applied deep-learning course project.
+**My recommendation: submit after fixing the small AirOpsEnv numerical inconsistency.** I would not recommend another major rewrite.
