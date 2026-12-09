@@ -1,240 +1,136 @@
-My recommendation is: **the report is already close to submission-ready from a writing perspective. I would not rewrite it from scratch.**
+I reviewed the 9 December PDF together with the three previously supplied notebooks: classical_benchmark.ipynb, create_benchmarks(5).ipynb, and real_life_benchmark.ipynb.
 
-After reviewing the actual December 9 version again, I think there are opportunities to improve it, particularly in making it read more like a polished NeurIPS paper rather than a technically detailed project report.
+My assessment is 84/100 for the report and supporting implementation together. The project is substantial, and the code provides meaningful support for many of the reported results. However, I would not yet consider every mathematical claim and experimental result fully established.
+1. Overall score
+Rubric	Score	Assessment
+Introduction	13/15	Strong motivation and clearly stated contributions.
+Related Work	14/15	Good coverage and discussion of relevant scheduling methods.
+Data	14/15	Extensive benchmark coverage and transparent modeling assumptions.
+Approach	16/20	Detailed implementation, but a mathematical terminology issue remains.
+Experiments	18/25	Broad experiments and useful ablations, but some limitations affect the strength of the conclusions.
+Conclusion	4/5	Balanced discussion of contributions and limitations.
+Writing & Formatting	5/5	Professional academic presentation.
+Total	84/100	Strong project, with some remaining technical weaknesses.
 
-The biggest issue is not grammar. It is **information density and how the research contributions are communicated**.
+2. What the previous code supports
+Generally supported
+A. Neural architecture and centroid identity
 
-I would make five targeted improvements.
+The classical benchmark notebook implements the node-level GNN, machine-centroid aggregation, bilinear query/key factors and scalar potentials.
 
-## **1. Abstract — the highest-priority writing improvement**
+The notebook also contains numerical verification of the centroid calculation, reporting:
+- Mean absolute error around \(2.3\text{–}2.8\times10^{-8}\).
+- 100% Top-1 priority agreement.
+- 216,364 model parameters.
+These are consistent with the mathematical implementation described in the report.
 
-Worth revising
+However, there is an important distinction: the code verifies the equivalence between the pairwise-margin calculation and its centroid-based mean-margin calculation. It does not establish standard Copeland scoring.
 
-Your abstract is technically impressive, but it is overloaded with details.
+B. Benchmark coverage
 
-For example, it includes:
+The classical notebook includes the 162 JSPLIB instances and 80 DMU instances. Its recorded outputs also contain the Classic-15, Taillard-80 and full benchmark results.
 
-- The three-stage architecture.
-- The GNN parameter count.
-- Copeland preferences.
-- The feasibility verifier.
-- N5 and N7.
-- Five different benchmark results.
-- Exact optimality counts.
-- Runtime measurements.
-- Multiple comparisons against OR-Tools.
+The reported benchmark coverage is therefore supported by the supplied notebook outputs.
+
+C. DAG feasibility verification
 
-This makes it difficult for readers to identify the main contribution quickly.
+The real-world benchmark notebook implements an independent feasibility checker. It checks:
+- Resource eligibility.
+- Processing durations.
+- Release times.
+- Precedence constraints.
+- Primary and secondary resource capacities.
+- Reconstructed makespan and cost.
+This is particularly valuable. The implementation does not simply trust the scheduler's own feasibility flag.
 
-A research abstract should answer four questions:
+D. Real-world benchmark construction
 
-1. What problem are you solving?
-2. What is the proposed solution?
-3. What is the main contribution?
-4. What are the most important results?
+The benchmark-generation notebook includes explicit checks for valid runtimes, resource assignments and DAG acyclicity. It also records the provenance of the source workflow data.
 
-I would retain the strongest technical details but reduce the number of numerical results.
+The report is appropriately cautious about calling these derived scheduling environments, rather than claiming actual production deployment.
+3. Remaining problems
+1. Copeland terminology is still incorrect
+Must fix
+This is still present in the latest PDF:
+- Page 5, Figure 1: Exact Copeland centroid.
+- Page 6, Section 4.2: Exact Copeland Centroid Identity.
+- Page 6: Copeland priority scores.
+- Page 10: node-factorized Copeland draft.
+Your implementation calculates the negative mean pairwise margin:
+\[
+\hat{s}_u=-\frac{1}{|O_m|}\sum_{v\in O_m}\ell_{uv}.
+\]
 
-**Suggested replacement:**
+Standard Copeland scoring instead counts pairwise wins and losses:
+\[
+C(u)=\sum_{v\ne u}\operatorname{sign}(\ell_{uv}).
+\]
 
-> Scheduling dependent tasks across shared, limited resources is a fundamental challenge in manufacturing, cloud workflow orchestration, and airline disruption recovery. Existing approaches face a trade-off between computational efficiency and solution quality: dispatching heuristics are fast but often myopic, exact solvers struggle under tight time budgets, and neural schedulers can incur substantial sequential inference or search costs. We propose **CoDraft**, a three-stage neural-hybrid scheduling framework that combines single-pass graph neural network (GNN) drafting, active feasibility verification with consensus locking, and neural-guided critical-block tabu search. Rather than predicting pairwise scheduling decisions directly, CoDraft uses node-level embeddings and machine centroids to derive factorized scheduling preferences, while deterministic optimization ensures feasible schedules. We evaluate the framework on 242 public job-shop benchmarks and 60 real-world-derived scheduling instances. CoDraft achieves mean optimality gaps of 6.83% on JSPLIB-162 and 8.26% on Taillard-80, with an average runtime of 26.0 ms and 36.2 ms, respectively. On the real-world-derived benchmarks, it achieves competitive results against classical heuristics and equal-budget optimization baselines. These results demonstrate the potential of combining efficient neural guidance with deterministic scheduling optimization to achieve a practical balance between solution quality and computational cost.
+These are different ranking methods.
 
-**Why I prefer this version:**
+The implementation's centroid calculation is mathematically valid; the name of the calculation is wrong.
 
-- The central idea becomes immediately understandable.
-- It does not overwhelm readers with benchmark statistics.
-- It explains why the three-stage architecture matters.
-- It avoids presenting every experimental result as an equally important contribution.
+Replace Copeland terminology throughout with mean-margin. This applies to both the report and code documentation.
+2. The DAG-specific mechanisms are not independently validated
+The real-world notebook implements the four mechanisms described in the report:
+- Sweep-line slot verification.
+- Incremental readiness propagation.
+- Makespan-bound pruning.
+- 2-opt bottleneck resource exchange.
+However, the experiments evaluate them primarily as an integrated system.
 
-I would keep the detailed numerical results in the Experiments section.
+Consequently, the results support the effectiveness of the overall CoDraft-DAG implementation, but do not establish the individual contribution of each mechanism.
 
-One important point: the final sentence deliberately says *competitive results*, rather than claiming universal superiority. That is more consistent with your actual comparisons.
+You acknowledge this in the limitations section, which is appropriate.
+3. Checkpoint reproducibility deserves attention
+The classical notebook sets:
+FORCE_RETRAIN = False
 
-## **2. Introduction — improve the research narrative**
 
-Already strong; minor edits
 
-Your introduction has a good logical structure:
+It does implement checkpoint provenance checks, including training and validation hashes, architecture, seed, learning rate, epoch count and PyTorch version. This is good practice.
 
-1. Introduce scheduling.
-2. Explain traditional approaches.
-3. Identify limitations of neural approaches.
-4. Introduce CoDraft.
-5. List contributions.
+The real-world notebook, in contrast, explicitly sets:
+FORCE_RETRAIN = True
 
-I would preserve this structure.
 
-However, the four contributions are extremely technical. A reader encounters terms such as:
 
-- Centered machine-clique residuals.
-- Skew-symmetric bilinear factors.
-- Hasse-adjacent transitions.
-- Neural-filtered N7 relocations.
+and records a fresh training run.
 
-These are important technical concepts, but introducing all of them immediately makes the introduction difficult to digest.
-
-**My suggestion:** Keep the four numbered contributions, but make their opening sentences explain the conceptual contribution first, followed by the technical implementation.
-
-For example, instead of:
-
-> Single-Pass Node-Factorized Neural Drafting: SpeculativeDraftGNN encodes 11 scale-invariant topological features via centered machine-clique residuals...
-
-I would write:
-
-> **Single-Pass Neural Drafting:** We develop a node-factorized GNN that predicts scheduling preferences in a single forward pass, avoiding the need to explicitly construct dense pairwise edge representations. This is achieved through 11 scale-invariant topological features and a skew-symmetric bilinear centroid formulation.
-
-The reader first understands what you achieved, then how you achieved it.
-
-Apply the same principle to the remaining three contributions.
-
-## **3. Related Work — improve the critical discussion**
-
-Good research coverage
-
-I actually think this is one of the strongest sections.
-
-You have more than 10 relevant references, and the literature is organized into meaningful research directions.
-
-However, some descriptions sound slightly too definitive.
-
-For example:
-
-> ...materialize dense pairwise edge tensors and risk directed cycles...
-
-And:
-
-> ...cannot revise early myopic assignments when downstream resource contention emerges.
-
-These statements are understandable, but I would make the comparisons more academically precise.
-
-Suggested changes:
-
-| Current expression                     | Better expression                                                          |
-| -------------------------------------- | -------------------------------------------------------------------------- |
-| Risk directed cycles                   | May require additional constraints or repair to ensure acyclicity          |
-| Cannot revise early myopic assignments | Generally commit to earlier decisions without explicit downstream revision |
-| Dramatically prunes the neighborhood   | Restricts the search neighborhood to selected critical-block moves         |
-| Inflating latency                      | Increasing sequential inference latency                                    |
-
-The point is not to weaken your argument. It is to make sure you distinguish inherent architectural properties from limitations that depend on implementation.
-
-**One particularly good thing to preserve:** Your discussion acknowledges that L2S with 512 samples achieves better overall results on Taillard-80 and DMU-80. Do not remove this qualification to make CoDraft look stronger.
-
-It makes the paper more credible.
-
-## **4. Experiments — reduce repetition and improve interpretation**
-
-Worth revising
-
-Your experiments are extensive, but the writing sometimes reads like a list of numerical results.
-
-For example, the main benchmark section reports many percentages, p-values, runtime measurements and win/tie/loss counts.
-
-All of these may be useful, but the reader should not have to interpret every number independently.
-
-I recommend adding a short interpretive sentence after each major comparison.
-
-For example, after discussing the Classic-15 results:
-
-> These results suggest that the main improvement does not come from neural drafting alone. Rather, the feasibility-verification and local-search stages play an important role in translating imperfect neural preferences into high-quality schedules.
-
-You already provide supporting evidence: the GNN draft has a 13.45% gap, compared with 2.49% for the complete framework.
-
-Similarly, after the Taillard and DMU comparison:
-
-> The performance difference across benchmark families suggests that CoDraft's effectiveness depends on the underlying scheduling structure. Its neural drafting mechanism is particularly effective on large, balanced instances, whereas highly constrained instances continue to benefit from stronger classical local search.
-
-This connects the numbers to your research findings.
-
-I would also make the distinction between three types of comparisons consistently visible:
-
-- Published results from original papers.
-- Your own same-host architectural proxies.
-- Your own classical optimization baselines.
-
-You already explain this distinction well in Section 5.1. I would retain that explanation.
-
-## **5. Conclusion — make the final message more memorable**
-
-Already good
-
-Your conclusion is technically comprehensive and appropriately acknowledges limitations.
-
-I would only improve the opening paragraph.
-
-Currently, it starts:
-
-> CoDraft demonstrates that decoupling single-pass node-factorized neural drafting from active feasibility verification, Hasse-adjacent consensus locking, and neural-filtered critical-block tabu search delivers...
-
-This is technically accurate but reads like another abstract.
-
-I would instead start with the research finding:
-
-> CoDraft demonstrates that neural scheduling and classical optimization can be complementary rather than competing approaches. By separating neural preference generation from feasibility enforcement and local improvement, the framework achieves a practical balance between inference efficiency and scheduling quality across both classical job-shop problems and resource-constrained DAG environments.
-
-This gives the conclusion a clearer message.
-
-Your existing numerical summary and limitations can follow.
-
-## **6. Smaller formatting and language improvements**
-
-These are minor, but worth checking before submission.
-
-| Location     | Suggested improvement                                       |
-| ------------ | ----------------------------------------------------------- |
-| Abstract     | Reduce the number of numerical claims                       |
-| Introduction | Explain contributions conceptually before technical details |
-| Related Work | Avoid overly absolute descriptions of competing methods     |
-| Data         | Keep modeling assumptions explicit; this is a strength      |
-| Approach     | Check consistent naming of stages and components            |
-| Experiments  | Add interpretation after major numerical comparisons        |
-| Conclusion   | Lead with the main research insight                         |
-| Throughout   | Standardize CoDraft-DAG, GNN Draft and CoDraft terminology  |
-
-I would also check that all acronyms are introduced before their first use and that table captions are understandable without requiring readers to search the main text.
-
-## **7. My final recommendation**
-
-Here is my honest assessment of the current report:
-
-## **Submission readiness**
-
-Writing and grammar
-
-Ready
-
-Academic structure
-
-Ready
-
-Literature review
-
-Ready
-
-Technical communication
-
-Minor improvements
-
-Experimental presentation
-
-Minor improvements
-
-Report-code consistency
-
-Must resolve
-
-**Would I submit the current writing?** Yes, it is already good enough that I would not spend hours rewriting it.
-
-**Would I make changes to maximize the grade?** Yes, but only targeted changes:
-
-1. Rewrite the abstract to improve readability.
-2. Make the four contributions in the introduction more accessible.
-3. Make related-work comparisons more academically precise.
-4. Add interpretation to the experimental results.
-5. Give the conclusion a stronger central message.
-
-These changes could improve the perceived quality of the paper without changing its technical content.
-
-One distinction: these are writing improvements. They do not resolve the DAG training-methodology discrepancy I identified in my previous assessment. That needs to be fixed independently before submission.
-
-**My final verdict:** The report is already a strong course-project paper. Focus on polishing rather than expanding. More pages, more citations or more complicated terminology will not necessarily earn you more marks. Clearer communication of what you actually contributed will.
+This does not automatically invalidate the results. However, for maximum reproducibility, I would include the exact checkpoint used for the classical benchmark results, or provide an unambiguous clean-retraining procedure and confirm that it reproduces the reported numbers.
+4. The neural baseline comparison is not a fully controlled comparison
+Your report correctly acknowledges that the Ridge-adapted L2D, ScheduleNet and diffusion models are architectural proxies, not full reproductions.
+
+That disclosure is important. The comparison against published figures is useful context, but it cannot establish that CoDraft is categorically better than those original methods.
+
+I would retain the current cautious wording.
+5. Hyperparameter selection needs justification
+Table 8 reports some configurations with better validation gaps than the final selected configuration.
+
+For example, the reported validation gap for \(d=32\) is lower than that for \(d=128\), and the learning-rate setting \(0.005\) has a lower reported gap than \(0.0025\).
+
+Explain why the final configuration was selected, particularly if the decision balances validation quality, stability and runtime rather than minimizing validation gap alone.
+4. Does the code prove the paper?
+My assessment:
+Claim	Assessment
+GNN architecture implemented	Supported
+Centroid calculation mathematically verified	Supported
+242 public benchmarks evaluated	Recorded in notebook
+DAG feasibility independently checked	Implemented
+Real-world benchmark construction documented	Supported
+Reported overall benchmark performance	Recorded outputs support it
+Individual DAG mechanisms improve performance	Not isolated
+Superiority over original neural baselines	Not established
+Standard Copeland scoring implemented	No
+
+One qualification: I inspected the supplied notebook source and recorded outputs, but did not independently rerun the entire experiment pipeline. Therefore, I am not treating recorded outputs as independent experimental replication.
+5. My final recommendation
+I would not restructure this report. It already has a good research-paper structure, a substantial implementation and a meaningful experimental section.
+
+Before submission, I would prioritize these three changes:
+1. Correct all remaining Copeland terminology in the report and code.
+2. Explain the final hyperparameter selection.
+3. Ensure the exact classical benchmark checkpoint and retraining procedure are reproducible.
+My final rating is 84/100. The strongest aspect is the combination of a mathematically motivated neural architecture with deterministic scheduling and independent feasibility verification. The weakest aspect is not the amount of work, but the extent to which the experiments isolate and substantiate each claimed contribution.
+
+I would consider this a strong course project, but I would not describe it as a fully validated research-paper result without further experimental verification.

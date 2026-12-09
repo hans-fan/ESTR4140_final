@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.9)  9 DEC 2026 09:27
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.9)  9 DEC 2026 10:01
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1040,31 +1040,49 @@ coord trafo unsupported.
 Package pgfplots info on input line 418: Using 'lua backend=false' for axis: x 
 coord trafo unsupported.
 
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [9]
 Underfull \hbox (badness 1728) in paragraph at lines 433--433
 []\T1/ptm/m/n/10 (+20) Table 8: |Leakage-free GNN hy-per-pa-ram-e-ter sen-si-ti
 v-ity study on held-out \T1/cmtt/m/n/10 Val-24 \T1/ptm/m/n/10 (+20) from
  []
 
+[10] [11]
+Underfull \hbox (badness 10000) in paragraph at lines 533--534
+[]\T1/ptm/m/it/10 (+20) Checkpoint Re-pro-ducibil-ity: \T1/ptm/m/n/10 (+20) Whi
+le \T1/cmtt/m/n/10 code/real_life_benchmark.ipynb \T1/ptm/m/n/10 (+20) runs
+ []
 
-Underfull \vbox (badness 1331) has occurred while \output is active []
 
- [9]
-[10] [11] [12] [13] (./paper.aux)
+Underfull \hbox (badness 10000) in paragraph at lines 533--534
+\T1/ptm/m/n/10 (+20) with \T1/cmtt/m/n/10 FORCE_RETRAIN = True\T1/ptm/m/n/10 (+
+20) , \T1/cmtt/m/n/10 code/classical_benchmark.ipynb \T1/ptm/m/n/10 (+20) de-fa
+ults to
+ []
+
+
+Underfull \hbox (badness 1648) in paragraph at lines 533--534
+\T1/cmtt/m/n/10 FORCE_RETRAIN = False \T1/ptm/m/n/10 (+20) with SHA-256 prove-n
+ance ver-i-fi-ca-tion; full end-to-end
+ []
+
+[12] [13] (./paper.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
 Package rerunfilecheck Info: File `paper.out' has not changed.
-(rerunfilecheck)             Checksum: 8252F880BD62EFC05D3ACA9AD2773332;3051.
+(rerunfilecheck)             Checksum: 27429BBA426A48F6ED1E47F29F083365;3066.
  ) 
 Here is how much of TeX's memory you used:
- 35825 strings out of 476182
- 812725 string characters out of 5795595
- 1973975 words of memory out of 5000000
- 56878 multiletter control sequences out of 15000+600000
- 610866 words of font info for 278 fonts, out of 8000000 for 9000
+ 35886 strings out of 476182
+ 813303 string characters out of 5795595
+ 1974975 words of memory out of 5000000
+ 56880 multiletter control sequences out of 15000+600000
+ 616956 words of font info for 318 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 84i,21n,87p,1758b,2474s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,21n,87p,1884b,2474s stack positions out of 10000i,1000n,20000p,200000b,200000s
  </root/.texlive2023/texmf-var/fonts/pk/ljfour/jknappen/ec/ectt0900.600pk> </
 root/.texlive2023/texmf-var/fonts/pk/ljfour/jknappen/ec/ectt0800.525pk> </root/
 .texlive2023/texmf-var/fonts/pk/ljfour/jknappen/ec/ectt1000.600pk></usr/share/t
@@ -1084,10 +1102,10 @@ e/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf
 dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type
 1/urw/times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/ut
 mr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on paper.pdf (13 pages, 341621 bytes).
+Output written on paper.pdf (13 pages, 349710 bytes).
 PDF statistics:
- 593 PDF objects out of 1000 (max. 8388607)
- 390 compressed objects within 4 object streams
- 95 named destinations out of 1000 (max. 500000)
- 53381 words of extra memory for PDF output out of 61914 (max. 10000000)
+ 617 PDF objects out of 1000 (max. 8388607)
+ 391 compressed objects within 4 object streams
+ 96 named destinations out of 1000 (max. 500000)
+ 57477 words of extra memory for PDF output out of 61914 (max. 10000000)
 
